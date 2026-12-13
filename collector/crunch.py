@@ -8,6 +8,10 @@ import re
 import statistics
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import reach  # noqa: E402
+
 HERE = pathlib.Path(__file__).resolve().parent
 SCHEMA_VERSION = 1
 PUBLISH_DAYS = 30
@@ -26,10 +30,7 @@ def ts(text):
     return dt.datetime.strptime(text, ISO).replace(tzinfo=dt.timezone.utc)
 
 
-def is_bot(actor):
-    if not actor:
-        return False
-    return actor.get("__typename") != "User" or actor["login"].lower().endswith("[bot]")
+is_bot = reach.is_bot
 
 
 def find_mergers(raws, since):
@@ -176,6 +177,28 @@ def whose_move(item):
     return "merger" if item["rv"] == "approved" else "reviewer"
 
 
+def merger_replied(pr, mergers):
+    """Whether someone with merge evidence has commented or reviewed; None when the lists are cut short."""
+    lists = (pr["comments"], pr["latestReviews"])
+    if any((n.get("author") or {}).get("login") in mergers for found in lists for n in found["nodes"]):
+        return True
+    return None if any(found["totalCount"] > len(found["nodes"]) for found in lists) else False
+
+
+def first_time(pr, who, merged, looked, mergers):
+    """`no`, `waiting` or `answered` for an author's first PR to the repo; None when that cannot be told."""
+    if who != "outsider":
+        return "no"
+    first = reach.first_time_from_dump(pr, merged)
+    if first is None:
+        answer = (looked or {}).get((pr.get("author") or {}).get("login"))
+        first = None if answer is None else not answer["merged"]
+    if not first:
+        return None if first is None else "no"
+    replied = merger_replied(pr, mergers)
+    return None if replied is None else "answered" if replied else "waiting"
+
+
 def untriaged(issue, mergers, since):
     """A report since the last release that nobody with merge rights has touched; None when comments are cut short."""
     labels = [n["name"] for n in issue["labels"]["nodes"]]
@@ -232,7 +255,7 @@ def close_candidates(raws, org, listed):
     return sorted(seen.values(), key=lambda r: (r["merged"], r["repo"], r["n"]))
 
 
-def pr_item(pr, mergers, repo, listed=(), now=None):
+def pr_item(pr, mergers, repo, listed=(), now=None, merged=(), looked=None):
     review = review_state(pr, mergers)
     threads, threads_partial = unresolved_threads(pr)
     paths, paths_partial = top_paths(pr)
@@ -265,6 +288,7 @@ def pr_item(pr, mergers, repo, listed=(), now=None):
     events += [(c["createdAt"], c.get("author")) for c in pr["comments"]["nodes"]]
     events += [(r.get("submittedAt"), r.get("author")) for r in pr["latestReviews"]["nodes"]]
     item["hr"], item["mv"] = human_review(pr), whose_move(item)
+    item["ft"] = first_time(pr, item["who"], merged, looked, mergers)
     item["q"] = quiet_days(pr, events, now) if now else None
     partial = [k for k, flag in (("th", threads_partial), ("paths", paths_partial),
                                  ("ci", suites_partial(pr)), ("hr", item["hr"] is None)) if flag]
@@ -287,13 +311,37 @@ def issue_item(issue, mergers, now=None, since=""):
     }
 
 
-def closed_items(raw, since):
+def release_of(pr, rows, channel):
+    """The first release holding a merged PR; None when no release since has it, `unknown` when that was not read."""
+    if rows is None:
+        return UNKNOWN
+    found = reach.first_release(pr["number"], (pr.get("mergeCommit") or {}).get("oid"), pr["mergedAt"], rows)
+    if not isinstance(found, dict):
+        return found
+    return {"tag": safe_tag(found["tag"]), "by": found["by"],
+            "ch": channel(found["tag"]) or ("prerelease" if found["pre"] else "release")}
+
+
+MERGE_TARGETS = 4
+
+
+def merge_targets(merged):
+    """Where merged PRs landed, most used first: evidence of the branch to target, not a stated policy."""
+    counts = {}
+    for item in merged:
+        counts[item["base"]] = counts.get(item["base"], 0) + 1
+    return [{"base": base, "n": n}
+            for base, n in sorted(counts.items(), key=lambda kv: (-kv[1], str(kv[0])))[:MERGE_TARGETS]]
+
+
+def closed_items(raw, since, rows=None, channel=lambda tag: None):
     merged, closed = [], []
     for pr in raw["recentlyClosedPullRequests"]:
         if pr.get("mergedAt"):
             if pr["mergedAt"] >= since:
                 merged.append({"n": pr["number"], "at": pr["mergedAt"][:10], "base": safe_branch(pr["baseRefName"]),
-                               "sha": (pr.get("mergeCommit") or {}).get("oid")})
+                               "sha": (pr.get("mergeCommit") or {}).get("oid"),
+                               "rel": release_of(pr, rows, channel)})
         elif pr.get("closedAt") and pr["closedAt"] >= since:
             closed.append({"n": pr["number"], "at": pr["closedAt"][:10]})
     return merged, closed
@@ -385,7 +433,7 @@ def protobufs_doc(flow):
     data = flow.get("protobufs")
     if not data:
         return {"available": False, "nextFree": {}, "used": {}, "claims": [], "collisions": [], "newScopes": {},
-                "unread": []}
+                "unread": [], "skippedScopes": 0}
     claims = [{"pr": int(pr), "scope": row["scope"], "n": row["number"], "taken": bool(row["taken"]),
                "untrusted": {"name": clean_text(row["name"], 40)}}
               for pr, rows in data["claims"].items() for row in rows if safe_scope(row["scope"])]
@@ -396,7 +444,8 @@ def protobufs_doc(flow):
             "collisions": [{"scope": c["scope"], "n": c["number"], "prs": c["prs"], "names": c["names"]}
                            for c in data["collisions"] if safe_scope(c["scope"])],
             "newScopes": {str(int(k)): int(v) for k, v in data["newScopes"].items()},
-            "unread": [int(n) for n in data["unread"]]}
+            "unread": [int(n) for n in data["unread"]],
+            "skippedScopes": sum(not safe_scope(k) for k in data["nextFree"])}
 
 
 def firmware_line(flow):
@@ -411,6 +460,24 @@ def firmware_line(flow):
             "sinceTag": {"tag": safe_tag(since["tag"]), "commits": since["commits"]} if since else None}
 
 
+def readiness(flow):
+    """What each client's production release holds of the protobufs the firmware line's newest release uses."""
+    data = flow.get("readiness")
+    if not data:
+        return None
+    def version(text):
+        return text if isinstance(text, str) and re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._+-]{0,39}", text) else None
+    proto = data["protobufs"]
+    return {"line": safe_branch(data["line"]), "tag": safe_tag(data["tag"]), "channel": data["channel"],
+            "protobufs": {"commit": proto["commit"], "tag": safe_tag(proto["tag"]) if proto["tag"] else None,
+                          "ahead": proto["ahead"]},
+            "clients": [{"repo": c["repo"], "source": c["source"], "version": version(c["version"]),
+                         "tag": safe_tag(c["tag"]) if c["tag"] else None, "pin": version(c["pin"]),
+                         "missing": c["missing"], "holds": None if c["missing"] is None else c["missing"] == 0,
+                         "minFirmware": version(c["minFirmware"]), "minDeclared": bool(c["minDeclared"])}
+                        for c in data["clients"]]}
+
+
 def changes_doc(flow, listed):
     """Wire changes with their cross-repo links, and open alignment topics per platform."""
     wire = [{"n": r["n"], "state": r["state"], "at": r["at"], "partial": bool(r["partial"]),
@@ -421,7 +488,8 @@ def changes_doc(flow, listed):
                "untrusted": {"title": clean_text(t["untrusted"]["title"], 80)}} for t in alignment["topics"]]
     return {"wireAvailable": flow.get("wire") is not None, "wire": wire,
             "alignmentAvailable": flow.get("alignment") is not None,
-            "platforms": alignment["platforms"], "alignment": topics, "firmwareLine": firmware_line(flow)}
+            "platforms": alignment["platforms"], "alignment": topics, "firmwareLine": firmware_line(flow),
+            "readiness": readiness(flow)}
 
 
 def history_rows(prev_rows, index, recent_hours=48, max_days=730):
@@ -454,6 +522,8 @@ def repo_health(raw, prs, issues, wait, limits, released):
         "stale": {move: sum(p["mv"] == move for p in stale) for move in MOVES},
         "staleIssues": sum(i["q"] > limits["issue"] for i in issues),
         "untriaged": sum(i["ut"] is True for i in issues), "untriagedUnknown": sum(i["ut"] is None for i in issues),
+        "firstTimeWaiting": sum(p["ft"] == "waiting" for p in live),
+        "firstTimeUnknown": sum(p["ft"] is None for p in live),
         "sinceRelease": released[:10],
         "ci": {"default": default["state"] if default else None,
                "failing": sum(p["ci"] in ("FAILURE", "ERROR") for p in live),
@@ -475,6 +545,7 @@ def health_doc(docs, health, candidates, flow, now):
     stale = rows(lambda kind, name, item: kind == "prs" and not item["draft"]
                  and item["q"] > health[name]["limits"]["pr"], "q", ("q", "mv"))
     fresh = rows(lambda kind, name, item: kind == "issues" and item["ut"] is True, "age")
+    first = rows(lambda kind, name, item: kind == "prs" and not item["draft"] and item["ft"] == "waiting", "age")
     queue = (flow or {}).get("ciQueue")
     shipped = [c for c in candidates if c["default"]]
     totals = {
@@ -482,6 +553,7 @@ def health_doc(docs, health, candidates, flow, now):
         "closeOnOtherBranch": len(candidates) - len(shipped),
         "reviewUnknown": sum(h["reviewUnknown"] for h in health.values()),
         "untriagedUnknown": sum(h["untriagedUnknown"] for h in health.values()),
+        "firstTimeWaiting": len(first), "firstTimeUnknown": sum(h["firstTimeUnknown"] for h in health.values()),
         "ciQueueRepos": len(queue) if queue else None,
         "defaultBranchUnknown": sum(h["ci"]["default"] is None for n, h in health.items() if docs[n]["prs"]),
         "staleByMove": {move: sum(r["mv"] == move for r in stale) for move in MOVES},
@@ -489,13 +561,14 @@ def health_doc(docs, health, candidates, flow, now):
         "ciRunning": sum(r["running"] for r in queue.values()) if queue else None,
         "defaultBranchFailing": sorted(n for n, h in health.items() if h["ci"]["default"] in ("FAILURE", "ERROR")),
     }
-    quiet = {"needsReview": 0, "reviewUnknown": 0, "staleIssues": 0, "untriaged": 0, "untriagedUnknown": 0}
+    quiet = {"needsReview": 0, "reviewUnknown": 0, "staleIssues": 0, "untriaged": 0, "untriagedUnknown": 0,
+             "firstTimeWaiting": 0}
     busy = {name: {k: v for k, v in h.items() if k != "limits"} for name, h in health.items()
             if docs[name]["prs"] or any(h[k] for k in quiet)}
     return {"totals": totals, "repos": busy, "ciQueue": queue, "ciQueueAvailable": queue is not None,
             "limits": STALE_DAYS,
             "needsReview": needs[:HEALTH_ROWS], "stale": stale[:HEALTH_ROWS], "untriaged": fresh[:HEALTH_ROWS],
-            "closeCandidates": candidates[:HEALTH_ROWS]}
+            "firstTime": first[:HEALTH_ROWS], "closeCandidates": candidates[:HEALTH_ROWS]}
 
 
 def trend_rows(prev_rows, health, totals, now):
@@ -513,11 +586,16 @@ def trend_rows(prev_rows, health, totals, now):
     return rows[-TREND_DAYS:]
 
 
-def build_repo(name, raw, mergers, now, since, listed=(), limits=None):
+def build_repo(name, raw, mergers, now, since, listed=(), limits=None, flow=None, channel=lambda tag: None):
     released = triage_since(raw, now)
-    prs = [pr_item(pr, mergers, raw["repo"], listed, now) for pr in raw["openPullRequests"]]
+    flow = flow or {}
+    authors, looked = reach.merged_authors(raw), (flow.get("firstTime") or {}).get(name)
+    prs = [pr_item(pr, mergers, raw["repo"], listed, now, authors, looked) for pr in raw["openPullRequests"]]
     issues = [issue_item(i, mergers, now, released) for i in raw["openIssues"]]
-    merged, closed = closed_items(raw, since)
+    rows = (flow.get("released") or {}).get(name)
+    for row in rows or []:
+        row["shas"] = set(row["shas"])
+    merged, closed = closed_items(raw, since, rows, channel)
     counts = {
         "prs": len(prs), "issues": len(issues), "drafts": sum(p["draft"] for p in prs),
         "landNow": sum(p["land"] == "candidate" for p in prs),
@@ -526,7 +604,7 @@ def build_repo(name, raw, mergers, now, since, listed=(), limits=None):
         "outsiderPrs": sum(p["who"] == "outsider" for p in prs),
     }
     wait = outsider_wait(raw, mergers, now, since)
-    doc = {"repo": name, "counts": counts, "outsiderWait": wait,
+    doc = {"repo": name, "counts": counts, "outsiderWait": wait, "mergeTargets": merge_targets(merged),
            "prs": prs, "issues": issues, "merged": merged, "closed": closed}
     default = raw["meta"]["defaultBranchRef"]
     ci = ((default or {}).get("target") or {}).get("statusCheckRollup")
@@ -613,6 +691,13 @@ def state_md(index, queues, prev):
         lines.append("- firmware release line: unknown")
     def known(value):
         return UNKNOWN if value is None else value
+    ready = flow.get("readiness")
+    if ready:
+        lines.append(f"- protobufs commits in firmware {ready['tag']} ({ready['channel'] or 'channel unknown'}) "
+                     "that each client's production release lacks: "
+                     + ", ".join(f"{repo} {known(short)}" for repo, short in ready["missing"].items()))
+    else:
+        lines.append("- protobufs commits each production client lacks of the firmware line: unknown")
     lines.append(f"- protobuf numbers: {known(flow['protobufCollisions'])} wanted by more than one open PR, "
                  f"{known(flow['protobufTaken'])} claims on a number the default branch has since used, "
                  f"{known(flow['protobufUnread'])} open PRs unread. Free numbers: state/protobufs.json")
@@ -637,6 +722,8 @@ def state_md(index, queues, prev):
               f"- PRs quiet for more than {STALE_DAYS['pr']} days: {health['stale']}, waiting on: {moves}",
               f"- reports since each repo's last release that no maintainer has touched: {health['untriaged']}"
               f" ({health['untriagedUnknown']} more unknown)",
+              f"- first PRs to a repo that no maintainer has answered: {health['firstTimeWaiting']}"
+              f" ({health['firstTimeUnknown']} PRs unknown)",
               f"- open issues closed by a PR merged to the default branch: {health['closeCandidates']}; "
               f"by a PR merged to another branch: {health['closeOnOtherBranch']}",
               f"- workflow runs in the {known(health['ciQueueRepos'])} busiest repos: queued "
@@ -706,12 +793,15 @@ def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=
     since = (now - dt.timedelta(days=PUBLISH_DAYS)).strftime(ISO)
     stamp = {"generation": generation, "generatedAt": now.strftime(ISO), "schemaVersion": SCHEMA_VERSION}
     files, docs, repos, health = {}, {}, {}, {}
+    flow = flow or {}
     listed = {e["name"] for e in allow["repos"]}
     for entry in allow["repos"]:
         name = entry["name"]
         if name not in raws:
             continue
-        doc, summary, health[name] = build_repo(name, raws[name], mergers, now, since, listed, entry.get("stale"))
+        channel = (lambda tag: reach.line_channel(tag, releases)) if name == "firmware" else (lambda tag: None)
+        doc, summary, health[name] = build_repo(name, raws[name], mergers, now, since, listed, entry.get("stale"),
+                                                flow, channel)
         docs[name] = doc
         parts = fit_repo(name, dict(doc, **stamp), BUDGETS["repo"])
         for path, part in parts.items():
@@ -719,7 +809,6 @@ def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=
         repos[name] = dict(summary, files=list(parts),
                            release=release_summary(releases.get("github", {}).get(name)))
     queues = build_queues(docs, now)
-    flow = flow or {}
     health_file = health_doc(docs, health, close_candidates(raws, org, listed), flow, now)
     files["state/health.json"] = encode(dict(stamp, **health_file))
     files["state/trends.json"] = encode(dict(stamp, rows=trend_rows(list(prev_trends), health, health_file["totals"], now)))
@@ -728,6 +817,9 @@ def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=
     have_proto, have_wire, have_align = proto["available"], changes["wireAvailable"], changes["alignmentAvailable"]
     flow_summary = {
         "firmwareLine": changes["firmwareLine"], "errors": len(flow.get("errors", [])),
+        "readiness": changes["readiness"] and {
+            "tag": changes["readiness"]["tag"], "channel": changes["readiness"]["channel"],
+            "missing": {c["repo"]: c["missing"] for c in changes["readiness"]["clients"]}},
         "protobufCollisions": len(proto["collisions"]) if have_proto else None,
         "protobufTaken": sum(c["taken"] for c in proto["claims"]) if have_proto else None,
         "protobufUnread": len(proto["unread"]) if have_proto else None,

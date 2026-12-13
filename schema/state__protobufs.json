@@ -10,7 +10,8 @@
   "collisions",
   "newScopes",
   "unread",
-  "used"
+  "used",
+  "skippedScopes"
  ],
  "properties": {
   "available": {
@@ -83,6 +84,9 @@
      }
     }
    }
+  },
+  "skippedScopes": {
+   "type": "integer"
   }
  }
 }

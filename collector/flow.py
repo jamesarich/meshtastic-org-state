@@ -12,6 +12,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import dump  # noqa: E402
+import reach  # noqa: E402
 
 ORG = "meshtastic"
 ALIGNMENT = "https://raw.githubusercontent.com/meshtastic/design/dashboard-data/data.json"
@@ -349,9 +350,24 @@ def ci_queue(token, raws):
     return out
 
 
-def collect(raw_dir, token, allow, since):
+RELEASE_COMPARES = 60  # REST calls one run may spend finding what each new release added
+
+
+def released(token, raws, since, prev):
+    """Per repo, the releases published since `since` with what each added. A repo that fails reads as None."""
+    allowance, out = [RELEASE_COMPARES], {}
+    for name, raw in sorted(raws.items()):
+        try:
+            out[name] = reach.scan_releases(token, name, raw, since, (prev or {}).get(name), allowance)
+        except (RuntimeError, KeyError, TypeError, OSError):
+            out[name] = None
+    return out
+
+
+def collect(raw_dir, token, allow, since, prev=None, now=None):
     budget, out, errors = dump.Budget(), {}, []
     listed = {e["name"] for e in allow["repos"]}
+    prev = prev or {}
 
     def load(repo):
         return json.loads((raw_dir / f"{repo}.json").read_text())
@@ -372,7 +388,13 @@ def collect(raw_dir, token, allow, since):
         with urllib.request.urlopen(req, timeout=60) as resp:
             return alignment_rows(json.load(resp))
     read("alignment", alignment)
-    read("ciQueue", lambda: ci_queue(token, {name: load(name) for name in listed if (raw_dir / f"{name}.json").exists()}))
+    raws = {name: load(name) for name in sorted(listed) if (raw_dir / f"{name}.json").exists()}
+    read("ciQueue", lambda: ci_queue(token, raws))
+    read("firstTime", lambda: reach.earlier_merges(
+        token, reach.lookup_pairs(raws), prev.get("firstTime"), now, budget))
+    read("released", lambda: released(token, raws, since, prev.get("released")))
+    read("readiness", lambda: reach.readiness(
+        token, raws, json.loads((raw_dir / "_releases.json").read_text()), out["firmwareLine"], prev.get("readiness")))
     return {**out, "errors": errors, "graphqlCost": budget.cost, "rest": dict(dump.REST_SEEN)}
 
 
@@ -386,7 +408,9 @@ def main():
     allow = json.loads((HERE / "allowlist.json").read_text())
     generated = json.loads((raw_dir / "_report.json").read_text())["generatedAt"]
     since = (dt.datetime.strptime(generated, "%Y-%m-%dT%H:%M:%SZ") - dt.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    result = collect(raw_dir, token, allow, since)
+    prev_path = pathlib.Path(os.environ.get("PREV_RAW_DIR", "raw-prev")) / "_flow.json"
+    prev = json.loads(prev_path.read_text()) if prev_path.exists() else None
+    result = collect(raw_dir, token, allow, since, prev, dt.datetime.strptime(generated, "%Y-%m-%dT%H:%M:%SZ"))
     (raw_dir / "_flow.json").write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps({k: (len(v) if isinstance(v, (list, dict)) else v) for k, v in result.items()}, indent=1))
     for error in result["errors"]:

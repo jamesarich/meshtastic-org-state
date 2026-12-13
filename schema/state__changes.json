@@ -9,7 +9,8 @@
   "alignmentAvailable",
   "platforms",
   "alignment",
-  "firmwareLine"
+  "firmwareLine",
+  "readiness"
  ],
  "properties": {
   "wire": {
@@ -115,6 +116,55 @@
     "openAgainstBranch",
     "sinceTag"
    ]
+  },
+  "readiness": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "required": [
+    "line",
+    "tag",
+    "channel",
+    "protobufs",
+    "clients"
+   ],
+   "properties": {
+    "clients": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "repo",
+       "source",
+       "version",
+       "tag",
+       "pin",
+       "missing",
+       "holds",
+       "minFirmware",
+       "minDeclared"
+      ],
+      "properties": {
+       "missing": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "holds": {
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "minDeclared": {
+        "type": "boolean"
+       }
+      }
+     }
+    }
+   }
   }
  }
 }

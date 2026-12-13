@@ -10,7 +10,8 @@
   "prs",
   "issues",
   "merged",
-  "closed"
+  "closed",
+  "mergeTargets"
  ],
  "properties": {
   "generation": {
@@ -95,7 +96,8 @@
      "closesOther",
      "hr",
      "mv",
-     "q"
+     "q",
+     "ft"
     ],
     "properties": {
      "n": {
@@ -228,6 +230,14 @@
        "integer",
        "null"
       ]
+     },
+     "ft": {
+      "enum": [
+       "no",
+       "waiting",
+       "answered",
+       null
+      ]
      }
     }
    }
@@ -304,7 +314,8 @@
      "n",
      "at",
      "base",
-     "sha"
+     "sha",
+     "rel"
     ],
     "properties": {
      "n": {
@@ -314,6 +325,18 @@
       "type": [
        "string",
        "null"
+      ]
+     },
+     "rel": {
+      "type": [
+       "object",
+       "string",
+       "null"
+      ],
+      "required": [
+       "tag",
+       "by",
+       "ch"
       ]
      }
     }
@@ -342,6 +365,21 @@
   },
   "part": {
    "type": "integer"
+  },
+  "mergeTargets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "base",
+     "n"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer"
+     }
+    }
+   }
   }
  }
 }

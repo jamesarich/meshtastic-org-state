@@ -11,7 +11,8 @@
   "needsReview",
   "stale",
   "untriaged",
-  "closeCandidates"
+  "closeCandidates",
+  "firstTime"
  ],
  "properties": {
   "totals": {
@@ -29,7 +30,9 @@
     "reviewUnknown",
     "untriagedUnknown",
     "ciQueueRepos",
-    "defaultBranchUnknown"
+    "defaultBranchUnknown",
+    "firstTimeWaiting",
+    "firstTimeUnknown"
    ],
    "properties": {
     "needsReview": {
@@ -341,6 +344,39 @@
      },
      "default": {
       "type": "boolean"
+     }
+    }
+   }
+  },
+  "firstTime": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "repo",
+     "n",
+     "age"
+    ],
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer"
+     },
+     "age": {
+      "type": "integer"
+     },
+     "q": {
+      "type": "integer"
+     },
+     "mv": {
+      "enum": [
+       "author",
+       "reviewer",
+       "merger",
+       "maintainer"
+      ]
      }
     }
    }
