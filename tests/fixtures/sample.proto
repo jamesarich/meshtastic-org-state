@@ -1,0 +1,28 @@
+syntax = "proto3";
+package meshtastic;
+
+/* A block comment with a decoy: FAKE = 99; */
+enum PortNum {
+  UNKNOWN_APP = 0;
+  TEXT_MESSAGE_APP = 1 [(meshtastic.enum_value_metadata) = {label: "Text {braces}"}];
+  // LINE_DECOY = 98;
+  PRIVATE_APP = 256;
+}
+
+message Config {
+  message LoRaConfig {
+    enum RegionCode {
+      UNSET = 0;
+      US = 1;
+    }
+    bool use_preset = 1;
+    RegionCode region = 7 [deprecated = true];
+    reserved 3, 10 to 12;
+  }
+  oneof payload_variant {
+    LoRaConfig lora = 6;
+    string note = 8 [(nanopb).max_size = 40];
+  }
+  map<string, uint32> counts = 9;
+  string label = 2 [default = "a = 5; {x}"];
+}

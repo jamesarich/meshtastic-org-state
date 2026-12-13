@@ -1,0 +1,120 @@
+{
+ "type": "object",
+ "required": [
+  "generation",
+  "generatedAt",
+  "schemaVersion",
+  "wireAvailable",
+  "wire",
+  "alignmentAvailable",
+  "platforms",
+  "alignment",
+  "firmwareLine"
+ ],
+ "properties": {
+  "wire": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "n",
+     "state",
+     "at",
+     "partial",
+     "links"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer"
+     },
+     "state": {
+      "enum": [
+       "open",
+       "merged"
+      ]
+     },
+     "links": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "repo",
+        "n",
+        "state"
+       ],
+       "properties": {
+        "repo": {
+         "type": "string"
+        },
+        "n": {
+         "type": "integer"
+        },
+        "state": {
+         "enum": [
+          "open",
+          "merged",
+          "closed"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "alignment": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "percent",
+     "cells",
+     "untrusted"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "percent": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "cells": {
+      "type": "object",
+      "additionalProperties": {
+       "enum": [
+        "shipped",
+        "in_progress",
+        "claimed",
+        "filed_not_started",
+        "not_filed",
+        "not_applicable",
+        "not_planned"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "firmwareLine": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "required": [
+    "branch",
+    "default",
+    "ahead",
+    "behind",
+    "partial",
+    "developOnly",
+    "backported",
+    "openAgainstBranch",
+    "sinceTag"
+   ]
+  }
+ }
+}

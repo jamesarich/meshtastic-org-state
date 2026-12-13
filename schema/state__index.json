@@ -11,7 +11,8 @@
   "pinErrors",
   "releaseErrors",
   "channels",
-  "totals"
+  "totals",
+  "flow"
  ],
  "properties": {
   "generation": {
@@ -285,6 +286,18 @@
    "additionalProperties": {
     "type": "integer"
    }
+  },
+  "flow": {
+   "type": "object",
+   "required": [
+    "firmwareLine",
+    "errors",
+    "protobufCollisions",
+    "protobufTaken",
+    "wireOpen",
+    "wireMerged",
+    "alignmentOpen"
+   ]
   }
  }
 }

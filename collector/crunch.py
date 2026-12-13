@@ -13,7 +13,8 @@ SCHEMA_VERSION = 1
 PUBLISH_DAYS = 30
 MERGER_DAYS = 90
 BUDGETS = {"STATE.md": 6000, "llms.txt": 2000, "state/index.json": 40000,
-           "state/queues.json": 30000, "state/history.json": 600000, "repo": 100000}
+           "state/queues.json": 30000, "state/history.json": 600000,
+           "state/protobufs.json": 30000, "state/changes.json": 50000, "repo": 100000}
 COUNT_KEYS = ("prs", "issues", "drafts", "landNow", "landUnknown", "awaitingCi", "forkNoCi", "outsiderPrs")
 QUEUE_KEYS = ("landNow", "landUnknown", "awaitingCi", "forkNoCi")
 ISO = "%Y-%m-%dT%H:%M:%SZ"
@@ -272,6 +273,53 @@ def fit_repo(name, doc, budget):
     return {p: dict(head, part=i + 1, parts=paths, **chunk) for i, (p, chunk) in enumerate(zip(paths, chunks))}
 
 
+def safe_scope(text):
+    """A proto message or enum path as merged on the default branch."""
+    return text if isinstance(text, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*){0,4}", text) else None
+
+
+def protobufs_doc(flow):
+    """Free numbers on the default branch, what open PRs claim, and where two PRs want the same number."""
+    data = flow.get("protobufs")
+    if not data:
+        return {"available": False, "nextFree": {}, "claims": [], "collisions": [], "newScopes": {}, "unread": []}
+    claims = [{"pr": int(pr), "scope": row["scope"], "n": row["number"], "taken": bool(row["taken"]),
+               "untrusted": {"name": clean_text(row["name"], 40)}}
+              for pr, rows in data["claims"].items() for row in rows if safe_scope(row["scope"])]
+    return {"available": True,
+            "nextFree": {k: v for k, v in data["nextFree"].items() if safe_scope(k)},
+            "claims": claims,
+            "collisions": [{"scope": c["scope"], "n": c["number"], "prs": c["prs"], "names": c["names"]}
+                           for c in data["collisions"] if safe_scope(c["scope"])],
+            "newScopes": {str(int(k)): int(v) for k, v in data["newScopes"].items()},
+            "unread": [int(n) for n in data["unread"]]}
+
+
+def firmware_line(flow):
+    line = flow.get("firmwareLine")
+    if not line:
+        return None
+    since = line.get("sinceTag")
+    return {"branch": safe_branch(line["branch"]), "default": safe_branch(line["default"]),
+            "ahead": line["ahead"], "behind": line["behind"], "partial": bool(line["partial"]),
+            "developOnly": line["developOnly"], "backported": line["backported"],
+            "openAgainstBranch": line["openAgainstBranch"],
+            "sinceTag": {"tag": safe_tag(since["tag"]), "commits": since["commits"]} if since else None}
+
+
+def changes_doc(flow, listed):
+    """Wire changes with their cross-repo links, and open alignment topics per platform."""
+    wire = [{"n": r["n"], "state": r["state"], "at": r["at"], "partial": bool(r["partial"]),
+             "links": [l for l in r["links"] if l["repo"] in listed and l["state"] in ("open", "merged", "closed")]}
+            for r in flow.get("wire") or []]
+    alignment = flow.get("alignment") or {"platforms": [], "topics": []}
+    topics = [{"id": t["id"], "percent": t["percent"], "cells": t["cells"],
+               "untrusted": {"title": clean_text(t["untrusted"]["title"], 80)}} for t in alignment["topics"]]
+    return {"wireAvailable": flow.get("wire") is not None, "wire": wire,
+            "alignmentAvailable": flow.get("alignment") is not None,
+            "platforms": alignment["platforms"], "alignment": topics, "firmwareLine": firmware_line(flow)}
+
+
 def history_rows(prev_rows, index, limit=3000):
     """One row per generation: the totals the success test reads, and the two firmware counts it names."""
     fw = index["repos"].get("firmware", {}).get("counts", {})
@@ -366,6 +414,22 @@ def state_md(index, queues, prev):
         lines.append(f"- {pin['consumer']} <- {pin['source']}: {at}{ahead}{behind}")
     if index["pinErrors"]:
         lines.append(f"- unreadable pins: {index['pinErrors']}")
+    flow = index["flow"]
+    line = flow["firmwareLine"]
+    lines += ["", "## Flow", ""]
+    if line:
+        since = line["sinceTag"]
+        lines.append(f"- firmware {line['branch']}: {line['default']} is {line['ahead']} commits ahead, "
+                     f"{len(line['developOnly'])} merged PRs not on the branch, {line['backported']} backported, "
+                     f"{len(line['openAgainstBranch'])} open PRs target it"
+                     + (f", {since['commits']} commits since {since['tag']}" if since else ""))
+    else:
+        lines.append("- firmware release line: unknown")
+    lines.append(f"- protobuf numbers: {flow['protobufCollisions']} wanted by more than one open PR, "
+                 f"{flow['protobufTaken']} claims on a number the default branch has since used. "
+                 "Free numbers: state/protobufs.json")
+    lines.append(f"- wire changes with links in other repos: {flow['wireOpen']} open, {flow['wireMerged']} merged in "
+                 f"30 days. Alignment topics open: {flow['alignmentOpen']}. Detail: state/changes.json")
     lines += ["", "## Queues", ""]
     labels = {"landNow": "land-now candidates", "landUnknown": "land-now unknown",
               "awaitingCi": "fork PRs awaiting CI approval", "forkNoCi": "fork PRs with no CI at head"}
@@ -405,6 +469,10 @@ Before pushing to a pull request, check that pull request live; this is as old a
 
 - STATE.md: one-page digest. Releases, pins, queue counts, one line per repo.
 - state/index.json: per repo working rules, default-branch CI, latest releases, counts, outsider wait; pins; channels; file paths.
+- state/protobufs.json: next free number per message and enum, numbers open PRs claim (taken means the
+  default branch has since used that number), and numbers two open PRs both want.
+- state/changes.json: protobufs PRs with the PRs in other repos that reference them, open alignment topics
+  per platform, and the firmware release line (PRs merged to the default branch but not on the release branch).
 - state/history.json: one row of totals per generation.
 - state/queues.json: land-now candidates, land-now unknown, fork PRs awaiting CI approval, fork PRs with no CI.
 - state/repos/<repo>.json: open PRs and issues, PRs merged and closed in {days} days. May be split; see `parts`.
@@ -417,7 +485,7 @@ partial fields that are lower bounds, untrusted.paths top-level directories touc
 """
 
 
-def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=()):
+def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=(), flow=None):
     """Every published file as {path: text}."""
     org = allow["org"]
     mergers = find_mergers(raws, (now - dt.timedelta(days=MERGER_DAYS)).strftime(ISO))
@@ -436,9 +504,21 @@ def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=
         repos[name] = dict(summary, files=list(parts),
                            release=release_summary(releases.get("github", {}).get(name)))
     queues = build_queues(docs, now)
+    flow = flow or {}
+    proto = protobufs_doc(flow)
+    changes = changes_doc(flow, {e["name"] for e in allow["repos"]})
+    flow_summary = {
+        "firmwareLine": changes["firmwareLine"], "errors": len(flow.get("errors", [])),
+        "protobufCollisions": len(proto["collisions"]), "protobufTaken": sum(c["taken"] for c in proto["claims"]),
+        "wireOpen": sum(r["state"] == "open" for r in changes["wire"]),
+        "wireMerged": sum(r["state"] == "merged" for r in changes["wire"]),
+        "alignmentOpen": len(changes["alignment"]),
+    }
+    files["state/protobufs.json"] = encode(dict(stamp, **proto))
+    files["state/changes.json"] = encode(dict(stamp, **changes))
     index = dict(stamp, org=org, insiders=len(mergers), repos=repos, pins=pin_rows(pins),
                  pinErrors=len(pins.get("errors", [])), releaseErrors=len(releases.get("errors", [])),
-                 channels=release_channels(releases),
+                 channels=release_channels(releases), flow=flow_summary,
                  totals={k: sum(r["counts"][k] for r in repos.values()) for k in COUNT_KEYS})
     files["state/index.json"] = encode(index)
     files["state/queues.json"] = encode(dict(stamp, **queues))
@@ -453,6 +533,7 @@ def main():
     out = pathlib.Path(os.environ.get("OUT_DIR", "out"))
     prev_path = pathlib.Path(os.environ.get("PREV_DIR", "prev")) / "state" / "index.json"
     hist_path = prev_path.with_name("history.json")
+    flow_path = raw_dir / "_flow.json"
     allow = json.loads((HERE / "allowlist.json").read_text())
     report = json.loads((raw_dir / "_report.json").read_text())
     raws = {}
@@ -464,7 +545,8 @@ def main():
                   json.loads((raw_dir / "_releases.json").read_text()), allow,
                   ts(report["generatedAt"]), os.environ.get("GENERATION", "local"),
                   json.loads(prev_path.read_text()) if prev_path.exists() else None,
-                  json.loads(hist_path.read_text())["rows"] if hist_path.exists() else ())
+                  json.loads(hist_path.read_text())["rows"] if hist_path.exists() else (),
+                  json.loads(flow_path.read_text()) if flow_path.exists() else None)
     for path, text in files.items():
         target = out / path
         target.parent.mkdir(parents=True, exist_ok=True)
