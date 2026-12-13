@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshtastic org state</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=android,data_object,folder,language,laptop_mac,memory,menu_book,palette,terminal,tv,warning&display=block">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>Meshtastic org state</h1>
+      <div class="sub" id="age">Loading</div>
+    </div>
+    <nav>
+      <a href="#overview" data-view="overview">Overview</a>
+      <a href="#queues" data-view="queues">Queues</a>
+      <a href="STATE.md">STATE.md</a>
+    </nav>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main id="overview" hidden></main>
+  <main id="queues" hidden></main>
+  <footer>Proof of concept, not an official Meshtastic page. Machine-readable files: <a href="llms.txt">llms.txt</a>, <a href="state/index.json">state/index.json</a>, <a href="state/queues.json">state/queues.json</a>.</footer>
+</div>
+<div id="tip" class="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
