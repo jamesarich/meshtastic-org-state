@@ -18,7 +18,10 @@
   "nextFree": {
    "type": "object",
    "additionalProperties": {
-    "type": "integer"
+    "type": [
+     "integer",
+     "null"
+    ]
    }
   },
   "claims": {

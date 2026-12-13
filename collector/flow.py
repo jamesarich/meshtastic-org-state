@@ -95,7 +95,7 @@ def parse_proto(text):
             reserved = re.fullmatch(r"reserved\s+(.+)", statement, flags=re.S)
             if reserved:
                 for part in reserved.group(1).split(","):
-                    span = re.fullmatch(r"\s*([0-9]+)(?:\s+to\s+([0-9]+|max))?\s*", part)
+                    span = re.fullmatch(r"\s*(-?[0-9]+)(?:\s+to\s+(-?[0-9]+|max))?\s*", part)
                     if span:
                         high = span.group(2) or span.group(1)
                         scope["reserved"].append((int(span.group(1)), MAX_FIELD if high == "max" else int(high)))
@@ -130,7 +130,8 @@ def next_free(master):
     out = {}
     for name, scope in sorted(master.items()):
         tops = list(scope["numbers"]) + [high for _, high in scope["reserved"] if high < MAX_FIELD]
-        out[name] = max(tops, default=-1 if scope["kind"] == "enum" else 0) + 1
+        free = max(tops, default=-1 if scope["kind"] == "enum" else 0) + 1
+        out[name] = None if is_used(scope, free) else free  # an open-ended reservation leaves nothing above
     return out
 
 

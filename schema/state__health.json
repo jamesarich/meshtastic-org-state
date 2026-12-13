@@ -24,7 +24,12 @@
     "staleByMove",
     "ciQueued",
     "ciRunning",
-    "defaultBranchFailing"
+    "defaultBranchFailing",
+    "closeOnOtherBranch",
+    "reviewUnknown",
+    "untriagedUnknown",
+    "ciQueueRepos",
+    "defaultBranchUnknown"
    ],
    "properties": {
     "needsReview": {
@@ -68,6 +73,24 @@
      "items": {
       "type": "string"
      }
+    },
+    "closeOnOtherBranch": {
+     "type": "integer"
+    },
+    "reviewUnknown": {
+     "type": "integer"
+    },
+    "untriagedUnknown": {
+     "type": "integer"
+    },
+    "ciQueueRepos": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "defaultBranchUnknown": {
+     "type": "integer"
     }
    }
   },
@@ -115,10 +138,7 @@
       "type": "integer"
      },
      "sinceRelease": {
-      "type": [
-       "string",
-       "null"
-      ]
+      "type": "string"
      },
      "ci": {
       "type": "object",
@@ -294,7 +314,8 @@
      "by",
      "pr",
      "merged",
-     "base"
+     "base",
+     "default"
     ],
     "properties": {
      "repo": {
@@ -317,6 +338,9 @@
        "string",
        "null"
       ]
+     },
+     "default": {
+      "type": "boolean"
      }
     }
    }

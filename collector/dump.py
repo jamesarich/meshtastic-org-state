@@ -133,16 +133,20 @@ def fingerprints(token, owner, names, budget):
     query = "query($owner:String!){rateLimit{cost remaining limit}%s}" % "".join(
         FINGERPRINT % (i, name) for i, name in enumerate(names))
     data, _ = gql(token, query, {"owner": owner}, budget)
-    return {name: json.dumps(data[f"r{i}"], sort_keys=True) for i, name in enumerate(names)}
+    return {name: json.dumps(data[f"r{i}"], sort_keys=True) if data.get(f"r{i}") else None
+            for i, name in enumerate(names)}
 
 
 def ci_pending(raw):
     """True when the last read saw CI still running on the default branch or on any open PR."""
     def state(commit):
         return ((commit or {}).get("statusCheckRollup") or {}).get("state")
-    heads = [((pr.get("commits") or {}).get("nodes") or [{}])[0].get("commit") for pr in raw.get("openPullRequests", [])]
+    prs = raw.get("openPullRequests", [])
+    heads = [((pr.get("commits") or {}).get("nodes") or [{}])[0].get("commit") for pr in prs]
     default = ((raw.get("meta") or {}).get("defaultBranchRef") or {}).get("target")
-    return any(state(c) in ("PENDING", "EXPECTED") for c in heads + [default])
+    # a fork PR with no rollup may be waiting for a maintainer to approve its run; approval moves no timestamp
+    waiting = any(pr.get("isCrossRepository") and not state(c) for pr, c in zip(prs, heads))
+    return waiting or any(state(c) in ("PENDING", "EXPECTED") for c in heads + [default])
 
 
 def carry_hours(name, pending):

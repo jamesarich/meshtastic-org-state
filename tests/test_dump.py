@@ -44,6 +44,26 @@ class Carry(unittest.TestCase):
         self.assertTrue(all(4 < h <= 6 for h in hours))
         self.assertGreaterEqual(len(hours), 6)
 
+    def test_a_fork_pr_with_no_check_state_may_be_waiting_for_approval(self):
+        fork = {"openPullRequests": [{"isCrossRepository": True, "commits": {"nodes": [{"commit": {"statusCheckRollup": None}}]}}]}
+        own = {"openPullRequests": [{"isCrossRepository": False, "commits": {"nodes": [{"commit": {"statusCheckRollup": None}}]}}]}
+        self.assertEqual([dump.ci_pending(fork), dump.ci_pending(own)], [True, False])
+
+    def test_a_repo_the_fingerprint_query_could_not_read_has_no_fingerprint(self):
+        real, dump.gql = dump.gql, lambda *a, **k: ({"r0": None, "r1": {"pushedAt": "x"}}, [])
+        try:
+            got = dump.fingerprints("t", "meshtastic", ["gone", "here"], dump.Budget())
+        finally:
+            dump.gql = real
+        self.assertEqual(got, {"gone": None, "here": '{"pushedAt": "x"}'})
+        self.assertFalse(dump.should_carry(dict(PREV, fingerprint=None), got["gone"], NOW))
+
+    def test_the_shape_number_is_raised_whenever_a_query_changes(self):
+        import hashlib
+        text = "".join([dump.REPO_META, dump.OPEN_PRS, dump.OPEN_ISSUES, dump.CLOSED_PRS])
+        self.assertEqual((dump.SHAPE, hashlib.sha256(text.encode()).hexdigest()[:12]), (2, "95f059660c15"),
+                         "a query changed: raise SHAPE in dump.py, then record the new pair here")
+
     def test_a_read_time_in_the_future_is_not_trusted(self):
         self.assertFalse(dump.should_carry(dict(PREV, dumpedAt="2026-12-13T13:00:00Z"), "abc", NOW))
 

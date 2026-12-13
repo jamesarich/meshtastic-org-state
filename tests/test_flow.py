@@ -54,6 +54,15 @@ class ProtoParser(unittest.TestCase):
         self.assertTrue(flow.is_used(MASTER["Urls"], 5000))
         self.assertEqual(flow.next_free(MASTER)["Urls"], 3)
 
+    def test_nothing_is_free_when_an_open_ended_reservation_follows_the_last_number(self):
+        scopes = flow.parse_proto("message A { reserved 4 to max; int32 a = 1; int32 b = 3; } message B { reserved 1 to max; }")
+        self.assertEqual(flow.next_free(scopes), {"A": None, "B": None})
+
+    def test_negative_enum_reservations_are_kept(self):
+        scope = flow.parse_proto("enum E { reserved -5 to -1; ZERO = 0; }")["E"]
+        self.assertEqual(scope["reserved"], [(-5, -1)])
+        self.assertTrue(flow.is_used(scope, -3))
+
     def test_a_huge_reserved_range_is_not_expanded(self):
         scope = flow.parse_proto("message M { reserved 1 to 536870911; }")["M"]
         self.assertEqual((scope["numbers"], scope["reserved"]), ({}, [(1, 536870911)]))
