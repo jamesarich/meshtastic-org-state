@@ -219,7 +219,8 @@
     });
     add(root, add(el("div", "cols"),
       panel("Protobuf numbers wanted twice (" + clash.length + ")",
-        "Open pull requests that give the same number in one message or enum to different names. Whichever merges second must renumber.",
+        "Open pull requests that give the same number in one message or enum to different names. Whichever merges second must renumber."
+          + (proto.unread.length ? " " + proto.unread.length + " open pull requests could not be read." : ""),
         proto.available ? table([{ t: "Message or enum", mono: 1 }, { t: "Number", num: 1 }, { t: "Pull requests" }], clash)
           : el("p", "muted", "Could not be read on this run.")),
       panel("Claims on a number already used (" + takenCount + ")",

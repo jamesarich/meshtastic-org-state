@@ -26,3 +26,16 @@ message Config {
   map<string, uint32> counts = 9;
   string label = 2 [default = "a = 5; {x}"];
 }
+
+message Urls {
+  string home = 1 [(u) = "http://example.org/*not a comment"];
+  int32 after_url = 2;
+  reserved 100 to max;
+}
+
+enum Aliased {
+  option allow_alias = true;
+  FIRST = 0;
+  ALSO_FIRST = 0;
+  option_like = 1;
+}

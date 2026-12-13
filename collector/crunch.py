@@ -345,7 +345,7 @@ def build_repo(name, raw, mergers, now, since, listed=()):
            "prs": prs, "issues": issues, "merged": merged, "closed": closed}
     default = raw["meta"]["defaultBranchRef"]
     ci = ((default or {}).get("target") or {}).get("statusCheckRollup")
-    entry = {"rules": working_rules(raw), "ci": ci["state"] if ci else None, "counts": counts, "outsiderWait": wait}
+    entry = {"readAt": raw.get("dumpedAt"), "rules": working_rules(raw), "ci": ci["state"] if ci else None, "counts": counts, "outsiderWait": wait}
     return doc, entry
 
 
@@ -420,16 +420,19 @@ def state_md(index, queues, prev):
     if line:
         since = line["sinceTag"]
         lines.append(f"- firmware {line['branch']}: {line['default']} is {line['ahead']} commits ahead, "
-                     f"{len(line['developOnly'])} merged PRs not on the branch, {line['backported']} backported, "
+                     f"{'at least ' if line['partial'] else ''}{len(line['developOnly'])} merged PRs not on the branch, {line['backported']} backported, "
                      f"{len(line['openAgainstBranch'])} open PRs target it"
                      + (f", {since['commits']} commits since {since['tag']}" if since else ""))
     else:
         lines.append("- firmware release line: unknown")
-    lines.append(f"- protobuf numbers: {flow['protobufCollisions']} wanted by more than one open PR, "
-                 f"{flow['protobufTaken']} claims on a number the default branch has since used. "
-                 "Free numbers: state/protobufs.json")
-    lines.append(f"- wire changes with links in other repos: {flow['wireOpen']} open, {flow['wireMerged']} merged in "
-                 f"30 days. Alignment topics open: {flow['alignmentOpen']}. Detail: state/changes.json")
+    def known(value):
+        return UNKNOWN if value is None else value
+    lines.append(f"- protobuf numbers: {known(flow['protobufCollisions'])} wanted by more than one open PR, "
+                 f"{known(flow['protobufTaken'])} claims on a number the default branch has since used, "
+                 f"{known(flow['protobufUnread'])} open PRs unread. Free numbers: state/protobufs.json")
+    lines.append(f"- wire changes with links in other repos: {known(flow['wireOpen'])} open, "
+                 f"{known(flow['wireMerged'])} merged in 30 days. Alignment topics open: "
+                 f"{known(flow['alignmentOpen'])}. Detail: state/changes.json")
     lines += ["", "## Queues", ""]
     labels = {"landNow": "land-now candidates", "landUnknown": "land-now unknown",
               "awaitingCi": "fork PRs awaiting CI approval", "forkNoCi": "fork PRs with no CI at head"}
@@ -468,7 +471,7 @@ A value of "unknown" means the collector could not see it, not that it is false.
 Before pushing to a pull request, check that pull request live; this is as old as `generatedAt`.
 
 - STATE.md: one-page digest. Releases, pins, queue counts, one line per repo.
-- state/index.json: per repo working rules, default-branch CI, latest releases, counts, outsider wait; pins; channels; file paths.
+- state/index.json: per repo readAt (when that repo was last read; unchanged repos are re-read every 6 hours), working rules, default-branch CI, latest releases, counts, outsider wait; pins; channels; file paths.
 - state/protobufs.json: next free number per message and enum, numbers open PRs claim (taken means the
   default branch has since used that number), and numbers two open PRs both want.
 - state/changes.json: protobufs PRs with the PRs in other repos that reference them, open alignment topics
@@ -507,12 +510,15 @@ def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=
     flow = flow or {}
     proto = protobufs_doc(flow)
     changes = changes_doc(flow, {e["name"] for e in allow["repos"]})
+    have_proto, have_wire, have_align = proto["available"], changes["wireAvailable"], changes["alignmentAvailable"]
     flow_summary = {
         "firmwareLine": changes["firmwareLine"], "errors": len(flow.get("errors", [])),
-        "protobufCollisions": len(proto["collisions"]), "protobufTaken": sum(c["taken"] for c in proto["claims"]),
-        "wireOpen": sum(r["state"] == "open" for r in changes["wire"]),
-        "wireMerged": sum(r["state"] == "merged" for r in changes["wire"]),
-        "alignmentOpen": len(changes["alignment"]),
+        "protobufCollisions": len(proto["collisions"]) if have_proto else None,
+        "protobufTaken": sum(c["taken"] for c in proto["claims"]) if have_proto else None,
+        "protobufUnread": len(proto["unread"]) if have_proto else None,
+        "wireOpen": sum(r["state"] == "open" for r in changes["wire"]) if have_wire else None,
+        "wireMerged": sum(r["state"] == "merged" for r in changes["wire"]) if have_wire else None,
+        "alignmentOpen": len(changes["alignment"]) if have_align else None,
     }
     files["state/protobufs.json"] = encode(dict(stamp, **proto))
     files["state/changes.json"] = encode(dict(stamp, **changes))

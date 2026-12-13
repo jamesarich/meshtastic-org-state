@@ -56,11 +56,18 @@ def develop_only(ahead_subjects, behind_subjects):
 
 # --- protobuf numbers ------------------------------------------------------
 
+MAX_FIELD = 536870911
+
+
+def _strip(text):
+    """Blank out comments and string bodies in one pass, so neither can hide the other."""
+    token = re.compile(r'''"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|/\*.*?\*/|//[^\n]*''', flags=re.S)
+    return token.sub(lambda m: '""' if m.group(0)[0] in "\"'" else " ", text)
+
+
 def parse_proto(text):
-    """{scope: {"kind": "message"|"enum", "numbers": {number: name}}} for every message and enum."""
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
-    text = re.sub(r"//[^\n]*", " ", text)
-    text = re.sub(r'"(?:[^"\\]|\\.)*"', '""', text)
+    """{scope: {"kind", "numbers": {number: [names]}, "reserved": [(low, high)]}} for every message and enum."""
+    text = _strip(text)
     while True:  # field options may hold braces: [(meta) = {label: ""}]
         stripped = re.sub(r"\[[^\[\]]*\]", " ", text)
         if stripped == text:
@@ -76,7 +83,7 @@ def parse_proto(text):
                 continue
             path = ".".join([s for s in stack if s] + [name])
             stack.append(name)
-            scopes[path] = {"kind": kind, "numbers": {}}
+            scopes[path] = {"kind": kind, "numbers": {}, "reserved": []}
         elif opened:
             stack.append(None)
         elif closed:
@@ -88,14 +95,16 @@ def parse_proto(text):
             reserved = re.fullmatch(r"reserved\s+(.+)", statement, flags=re.S)
             if reserved:
                 for part in reserved.group(1).split(","):
-                    span = re.fullmatch(r"\s*([0-9]+)(?:\s+to\s+([0-9]+))?\s*", part)
+                    span = re.fullmatch(r"\s*([0-9]+)(?:\s+to\s+([0-9]+|max))?\s*", part)
                     if span:
-                        for number in range(int(span.group(1)), int(span.group(2) or span.group(1)) + 1):
-                            scope["numbers"].setdefault(number, "reserved")
+                        high = span.group(2) or span.group(1)
+                        scope["reserved"].append((int(span.group(1)), MAX_FIELD if high == "max" else int(high)))
                 continue
             field = re.search(r"(%s)\s*=\s*(-?[0-9]+)\s*$" % IDENT, statement)
-            if field and not statement.startswith("option"):
-                scope["numbers"][int(field.group(2))] = field.group(1)
+            if field and not re.match(r"option\b", statement):
+                names = scope["numbers"].setdefault(int(field.group(2)), [])
+                if field.group(1) not in names:
+                    names.append(field.group(1))
     return scopes
 
 
@@ -104,29 +113,45 @@ def merge_scopes(files):
     out = {}
     for scopes in files:
         for name, scope in scopes.items():
-            out.setdefault(name, {"kind": scope["kind"], "numbers": {}})["numbers"].update(scope["numbers"])
+            merged = out.setdefault(name, {"kind": scope["kind"], "numbers": {}, "reserved": []})
+            for number, names in scope["numbers"].items():
+                have = merged["numbers"].setdefault(number, [])
+                have += [n for n in names if n not in have]
+            merged["reserved"] += [r for r in scope["reserved"] if r not in merged["reserved"]]
     return out
 
 
+def is_used(scope, number):
+    return number in scope["numbers"] or any(low <= number <= high for low, high in scope["reserved"])
+
+
 def next_free(master):
-    return {name: max(scope["numbers"], default=-1 if scope["kind"] == "enum" else 0) + 1
-            for name, scope in sorted(master.items())}
+    """One past the highest number used or reserved; an open-ended `to max` range sets no ceiling."""
+    out = {}
+    for name, scope in sorted(master.items()):
+        tops = list(scope["numbers"]) + [high for _, high in scope["reserved"] if high < MAX_FIELD]
+        out[name] = max(tops, default=-1 if scope["kind"] == "enum" else 0) + 1
+    return out
 
 
-def claims(master, head):
-    """Numbers a PR head assigns that master does not: new, or `taken` when master gave the number another name."""
+def claims(base, head, master):
+    """Numbers a PR adds over its merge base that master does not already carry under that name.
+
+    `taken` means master has since used or reserved the number for something else.
+    """
     out, new_scopes = [], 0
     for name, scope in head.items():
         if name not in master:
-            new_scopes += 1
+            new_scopes += name not in base
             continue
-        known = master[name]["numbers"]
-        names = set(known.values())
-        for number, field in scope["numbers"].items():
-            if field == "reserved" or field in names:
-                continue
-            out.append({"scope": name, "number": number, "name": field, "taken": number in known})
-    return sorted(out, key=lambda c: (c["scope"], c["number"])), new_scopes
+        before = base.get(name, {"numbers": {}})["numbers"]
+        known = master[name]
+        for number, names in scope["numbers"].items():
+            for field in names:
+                if field in before.get(number, []) or field in known["numbers"].get(number, []):
+                    continue
+                out.append({"scope": name, "number": number, "name": field, "taken": is_used(known, number)})
+    return sorted(out, key=lambda c: (c["scope"], c["number"], c["name"])), new_scopes
 
 
 def collisions(by_pr):
@@ -134,9 +159,13 @@ def collisions(by_pr):
     seen = {}
     for pr, rows in by_pr.items():
         for row in rows:
-            seen.setdefault((row["scope"], row["number"]), {})[pr] = row["name"]
-    return [{"scope": scope, "number": number, "prs": sorted(prs), "names": len(set(prs.values()))}
-            for (scope, number), prs in sorted(seen.items()) if len(set(prs.values())) > 1]
+            seen.setdefault((row["scope"], row["number"]), {}).setdefault(pr, set()).add(row["name"])
+    out = []
+    for (scope, number), prs in sorted(seen.items()):
+        names = set().union(*prs.values())
+        if len(prs) > 1 and len(names) > 1:
+            out.append({"scope": scope, "number": number, "prs": sorted(prs), "names": len(names)})
+    return out
 
 
 # --- cross-repo links ------------------------------------------------------
@@ -155,8 +184,9 @@ def link_rows(nodes, listed, own):
 
 def alignment_rows(payload):
     """One row per open alignment topic: id, percent and a state per platform. Titles stay untrusted."""
-    if not isinstance(payload, dict) or not isinstance(payload.get("topics"), list):
-        raise FlowFormatError("alignment data has no topics list")
+    if not isinstance(payload, dict) or not isinstance(payload.get("topics"), list) \
+            or not isinstance(payload.get("platforms"), list) or not payload["platforms"]:
+        raise FlowFormatError("alignment data has no topics or no platforms")
     platforms = [p["id"] for p in payload.get("platforms", []) if re.fullmatch(r"[a-z]{2,12}", p.get("id", ""))]
     rows = []
     for topic in payload["topics"]:
@@ -165,7 +195,7 @@ def alignment_rows(payload):
         cells = {p: c["state"] for p, c in topic.get("cells", {}).items()
                  if p in platforms and c.get("state") in CELL_STATES}
         percent = topic.get("percent")
-        rows.append({"id": topic["id"], "percent": percent if isinstance(percent, int) else None, "cells": cells,
+        rows.append({"id": topic["id"], "percent": percent if type(percent) is int else None, "cells": cells,
                      "untrusted": {"title": topic.get("title") or ""}})
     return {"platforms": platforms, "topics": sorted(rows, key=lambda r: r["id"])}
 
@@ -180,11 +210,13 @@ def _compare(token, repo, base, head):
 
 def firmware_line(token, raw):
     names = []
-    for page in range(1, 6):
+    for page in range(1, 21):
         batch = dump.rest(token, f"/repos/{ORG}/firmware/branches?per_page=100&page={page}")
         names += [b["name"] for b in batch]
         if len(batch) < 100:
             break
+    else:
+        raise FlowFormatError("too many branches to find the release line")
     branch = pick_release_branch(names)
     if not branch:
         raise FlowFormatError("no major.minor release branch")
@@ -222,22 +254,30 @@ def protobuf_numbers(token, raw, budget):
     by_pr, new_scopes, unread = {}, {}, []
     for pr in raw["openPullRequests"]:
         paths = [n["path"] for n in pr["files"]["nodes"] if re.fullmatch(r"meshtastic/[A-Za-z0-9_]+\.proto", n["path"])]
-        if not paths:
+        truncated = pr["files"]["totalCount"] > len(pr["files"]["nodes"])
+        if not paths and not truncated:
             continue
-        aliases = " ".join(f'f{i}:object(expression:"{pr["headRefOid"]}:{p}"){{... on Blob{{text isTruncated}}}}'
-                           for i, p in enumerate(paths))
-        query = "query($owner:String!,$name:String!){rateLimit{cost remaining limit} repository(owner:$owner,name:$name){%s}}" % aliases
         try:
+            if truncated:
+                raise RuntimeError("file list truncated")
+            merge_base = dump.rest(token, f"/repos/{ORG}/protobufs/compare/HEAD...{pr['headRefOid']}")[
+                "merge_base_commit"]["sha"]
+            if not re.fullmatch(r"[0-9a-f]{40}", merge_base):
+                raise RuntimeError("no merge base")
+            aliases = " ".join(
+                f'{side}{i}:object(expression:"{sha}:{p}"){{... on Blob{{text isTruncated}}}}'
+                for side, sha in (("h", pr["headRefOid"]), ("b", merge_base)) for i, p in enumerate(paths))
+            query = ("query($owner:String!,$name:String!){rateLimit{cost remaining limit} "
+                     "repository(owner:$owner,name:$name){%s}}" % aliases)
             got, _ = dump.gql(token, query, {"owner": ORG, "name": "protobufs"}, budget)
-        except RuntimeError:
+            sides = {side: [got["repository"][f"{side}{i}"] for i in range(len(paths))] for side in "hb"}
+            if any(b and b.get("isTruncated") for blobs in sides.values() for b in blobs) or not any(sides["h"]):
+                raise RuntimeError("head files unreadable")
+        except (RuntimeError, KeyError, TypeError, urllib.error.URLError, TimeoutError):
             unread.append(pr["number"])
             continue
-        blobs = [got["repository"][f"f{i}"] for i in range(len(paths))]
-        if any(b and b.get("isTruncated") for b in blobs):
-            unread.append(pr["number"])
-            continue
-        head = merge_scopes(parse_proto(b["text"]) for b in blobs if b and b.get("text"))
-        rows, added = claims(master, head)
+        head, base = (merge_scopes(parse_proto(b["text"]) for b in sides[side] if b and b.get("text")) for side in "hb")
+        rows, added = claims(base, head, master)
         if rows:
             by_pr[pr["number"]] = rows
         if added:
@@ -281,8 +321,7 @@ def collect(raw_dir, token, allow, since):
     def read(name, build):
         try:
             out[name] = build()
-        except (FlowFormatError, RuntimeError, KeyError, urllib.error.URLError, TimeoutError,
-                json.JSONDecodeError) as err:
+        except Exception as err:  # one unreadable source must not take the others down
             out[name] = None
             errors.append({"source": name, "error": str(err)[:200]})
 
@@ -311,7 +350,9 @@ def main():
     result = collect(raw_dir, token, allow, since)
     (raw_dir / "_flow.json").write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps({k: (len(v) if isinstance(v, (list, dict)) else v) for k, v in result.items()}, indent=1))
-    return 1 if result["errors"] else 0
+    for error in result["errors"]:
+        print(f"flow source unavailable: {error['source']}: {error['error']}", file=sys.stderr)
+    return 0  # a missing flow source is published as unavailable, not a failed run
 
 
 if __name__ == "__main__":

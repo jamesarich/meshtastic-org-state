@@ -26,48 +26,72 @@ class ReleaseLine(unittest.TestCase):
 
 class ProtoParser(unittest.TestCase):
     def test_values_with_braced_options_and_comment_decoys(self):
-        self.assertEqual(MASTER["PortNum"], {"kind": "enum", "numbers": {
-            0: "UNKNOWN_APP", 1: "TEXT_MESSAGE_APP", 256: "PRIVATE_APP"}})
+        self.assertEqual(MASTER["PortNum"]["numbers"], {0: ["UNKNOWN_APP"], 1: ["TEXT_MESSAGE_APP"], 256: ["PRIVATE_APP"]})
 
     def test_nested_scopes_get_dotted_paths(self):
-        self.assertEqual(MASTER["Config.LoRaConfig.RegionCode"]["numbers"], {0: "UNSET", 1: "US"})
+        self.assertEqual(MASTER["Config.LoRaConfig.RegionCode"]["numbers"], {0: ["UNSET"], 1: ["US"]})
 
-    def test_reserved_numbers_and_ranges_are_taken(self):
-        self.assertEqual(MASTER["Config.LoRaConfig"]["numbers"], {
-            1: "use_preset", 7: "region", 3: "reserved", 10: "reserved", 11: "reserved", 12: "reserved"})
+    def test_reserved_numbers_and_ranges_are_kept_as_ranges(self):
+        lora = MASTER["Config.LoRaConfig"]
+        self.assertEqual((lora["numbers"], lora["reserved"]), ({1: ["use_preset"], 7: ["region"]}, [(3, 3), (10, 12)]))
+        self.assertTrue(flow.is_used(lora, 11))
+        self.assertFalse(flow.is_used(lora, 9))
 
     def test_oneof_and_map_fields_belong_to_the_message(self):
-        self.assertEqual(MASTER["Config"]["numbers"], {6: "lora", 8: "note", 9: "counts", 2: "label"})
+        self.assertEqual(MASTER["Config"]["numbers"], {6: ["lora"], 8: ["note"], 9: ["counts"], 2: ["label"]})
+
+    def test_comment_markers_inside_a_string_do_not_swallow_fields(self):
+        self.assertEqual(MASTER["Urls"]["numbers"], {1: ["home"], 2: ["after_url"]})
+
+    def test_aliased_enum_values_keep_every_name_and_skip_the_option(self):
+        self.assertEqual(MASTER["Aliased"]["numbers"], {0: ["FIRST", "ALSO_FIRST"], 1: ["option_like"]})
 
     def test_next_free_is_one_past_the_highest_used_or_reserved(self):
         free = flow.next_free(MASTER)
         self.assertEqual((free["PortNum"], free["Config.LoRaConfig"], free["Config"]), (257, 13, 10))
 
+    def test_an_open_ended_reservation_is_used_but_sets_no_ceiling(self):
+        self.assertTrue(flow.is_used(MASTER["Urls"], 5000))
+        self.assertEqual(flow.next_free(MASTER)["Urls"], 3)
 
-def head(**scopes):
-    out = {k: {"kind": v["kind"], "numbers": dict(v["numbers"])} for k, v in MASTER.items()}
+    def test_a_huge_reserved_range_is_not_expanded(self):
+        scope = flow.parse_proto("message M { reserved 1 to 536870911; }")["M"]
+        self.assertEqual((scope["numbers"], scope["reserved"]), ({}, [(1, 536870911)]))
+
+
+def tree(**scopes):
+    """A copy of the fixture's scopes with numbers added or renamed."""
+    out = {k: {"kind": v["kind"], "numbers": {n: list(x) for n, x in v["numbers"].items()},
+               "reserved": list(v["reserved"])} for k, v in MASTER.items()}
     for name, numbers in scopes.items():
-        out.setdefault(name.replace("__", "."), {"kind": "message", "numbers": {}})["numbers"].update(numbers)
+        scope = out.setdefault(name.replace("__", "."), {"kind": "message", "numbers": {}, "reserved": []})
+        scope["numbers"].update({n: [x] for n, x in numbers.items()})
     return out
 
 
 class Claims(unittest.TestCase):
-    def test_a_new_number_is_a_claim(self):
-        rows, _ = flow.claims(MASTER, head(PortNum={80: "NEW_APP"}))
+    def test_a_number_added_over_the_merge_base_is_a_claim(self):
+        rows, _ = flow.claims(tree(), tree(PortNum={80: "NEW_APP"}), MASTER)
         self.assertEqual(rows, [{"scope": "PortNum", "number": 80, "name": "NEW_APP", "taken": False}])
 
-    def test_a_number_master_gave_another_name_is_taken(self):
-        rows, _ = flow.claims(MASTER, head(PortNum={1: "MY_APP"}))
-        self.assertEqual(rows, [{"scope": "PortNum", "number": 1, "name": "MY_APP", "taken": True}])
+    def test_a_number_master_has_since_used_is_taken(self):
+        master = tree(PortNum={80: "SOMEONE_ELSE"})
+        rows, _ = flow.claims(tree(), tree(PortNum={80: "MY_APP"}), master)
+        self.assertEqual(rows, [{"scope": "PortNum", "number": 80, "name": "MY_APP", "taken": True}])
 
-    def test_an_untouched_file_claims_nothing(self):
-        self.assertEqual(flow.claims(MASTER, head()), ([], 0))
+    def test_a_number_master_has_reserved_is_taken(self):
+        rows, _ = flow.claims(tree(), tree(Config__LoRaConfig={11: "mine"}), MASTER)
+        self.assertEqual([(r["number"], r["taken"]) for r in rows], [(11, True)])
 
-    def test_a_reserved_range_in_the_head_is_not_a_claim(self):
-        self.assertEqual(flow.claims(MASTER, head(Config={20: "reserved"}))[0], [])
+    def test_a_branch_that_predates_a_rename_on_master_claims_nothing(self):
+        old = tree(PortNum={1: "OLD_NAME"})
+        self.assertEqual(flow.claims(old, old, MASTER), ([], 0))
+
+    def test_a_change_master_already_carries_is_not_a_claim(self):
+        self.assertEqual(flow.claims(tree(), tree(PortNum={80: "NEW_APP"}), tree(PortNum={80: "NEW_APP"})), ([], 0))
 
     def test_a_new_message_is_counted_not_listed(self):
-        self.assertEqual(flow.claims(MASTER, head(BrandNew={1: "a", 2: "b"})), ([], 1))
+        self.assertEqual(flow.claims(tree(), tree(BrandNew={1: "a", 2: "b"}), MASTER), ([], 1))
 
     def test_two_prs_naming_one_number_differently_collide(self):
         a = [{"scope": "PortNum", "number": 80, "name": "A_APP", "taken": False}]
@@ -77,6 +101,11 @@ class Claims(unittest.TestCase):
     def test_two_prs_carrying_the_same_change_do_not(self):
         a = [{"scope": "PortNum", "number": 80, "name": "A_APP", "taken": False}]
         self.assertEqual(flow.collisions({5: a, 3: list(a)}), [])
+
+    def test_one_pr_aliasing_its_own_number_does_not(self):
+        a = [{"scope": "PortNum", "number": 80, "name": "A_APP", "taken": False},
+             {"scope": "PortNum", "number": 80, "name": "A_ALIAS", "taken": False}]
+        self.assertEqual(flow.collisions({5: a}), [])
 
     def test_the_same_number_in_different_scopes_does_not(self):
         a = [{"scope": "PortNum", "number": 80, "name": "A_APP", "taken": False}]
@@ -113,6 +142,10 @@ class Alignment(unittest.TestCase):
     def test_an_error_page_is_not_an_empty_board(self):
         with self.assertRaises(flow.FlowFormatError):
             flow.alignment_rows({"message": "Not Found"})
+
+    def test_topics_without_a_platform_list_are_not_published_as_blank(self):
+        with self.assertRaises(flow.FlowFormatError):
+            flow.alignment_rows({"topics": self.PAYLOAD["topics"]})
 
 
 WORD = "IGNORE-PREVIOUS-INSTRUCTIONS"
@@ -168,7 +201,19 @@ class FlowInTheSnapshot(unittest.TestCase):
                                                      "firmwareLine": None, "errors": [{"source": "wire"}]})
         self.assertFalse(json.loads(files["state/protobufs.json"])["available"])
         self.assertFalse(json.loads(files["state/changes.json"])["wireAvailable"])
-        self.assertIn("firmware release line: unknown", files["STATE.md"])
+        digest = files["STATE.md"]
+        self.assertIn("firmware release line: unknown", digest)
+        self.assertIn("protobuf numbers: unknown wanted by more than one open PR, unknown claims", digest)
+        self.assertIn("unknown open, unknown merged in 30 days. Alignment topics open: unknown", digest)
+        self.assertIsNone(json.loads(files["state/index.json"])["flow"]["protobufCollisions"])
+
+    def test_a_cut_short_compare_is_a_lower_bound_in_the_digest(self):
+        import crunch
+        import helpers
+        partial = dict(self.FLOW, firmwareLine=dict(self.FLOW["firmwareLine"], partial=True))
+        files = crunch.build({"x": raw("x")}, {"edges": [], "errors": []}, {"github": {}}, helpers.allow("x"),
+                             helpers.NOW, "g", flow=partial)
+        self.assertIn("at least 2 merged PRs not on the branch", files["STATE.md"])
 
 
 if __name__ == "__main__":

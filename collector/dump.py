@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import urllib.error
@@ -13,6 +14,8 @@ API = "https://api.github.com/graphql"
 HERE = pathlib.Path(__file__).resolve().parent
 CLOSED_DAYS = 90  # the outsider rule reads 90 days of merges; crunch publishes 30
 REST = "https://api.github.com"
+CARRY_HOURS = 6  # a repo with no visible change is still re-read this often: CI and merge state move silently
+ISO = "%Y-%m-%dT%H:%M:%SZ"
 
 OPEN_PRS = """
 query($owner:String!,$name:String!,$cursor:String){
@@ -104,6 +107,37 @@ query($owner:String!,$name:String!,$expr:String!){
     object(expression:$expr){__typename oid ... on Blob{text isTruncated}}
   }
 }"""
+
+
+FINGERPRINT = """
+    r%d:repository(owner:$owner,name:"%s"){
+      pushedAt
+      defaultBranchRef{target{oid}}
+      pullRequests(first:1,orderBy:{field:UPDATED_AT,direction:DESC}){totalCount nodes{updatedAt}}
+      issues(first:1,orderBy:{field:UPDATED_AT,direction:DESC}){totalCount nodes{updatedAt}}
+    }"""
+
+
+def fingerprints(token, owner, names, budget):
+    """One cheap query: what changed in each repo since anything was last touched."""
+    for name in names:
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", name):
+            raise RuntimeError(f"refusing repo name {name!r}")
+    query = "query($owner:String!){rateLimit{cost remaining limit}%s}" % "".join(
+        FINGERPRINT % (i, name) for i, name in enumerate(names))
+    data, _ = gql(token, query, {"owner": owner}, budget)
+    return {name: json.dumps(data[f"r{i}"], sort_keys=True) for i, name in enumerate(names)}
+
+
+def should_carry(prev, fingerprint, now, full=False, max_hours=CARRY_HOURS):
+    """Reuse the last dump of a repo only when nothing visible changed and it is recent enough."""
+    if full or not prev or not fingerprint or prev.get("fingerprint") != fingerprint:
+        return False
+    try:
+        read = dt.datetime.strptime(prev["dumpedAt"], ISO).replace(tzinfo=dt.timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        return False
+    return dt.timedelta(0) <= now - read < dt.timedelta(hours=max_hours)
 
 
 class Budget:
@@ -234,15 +268,33 @@ def main(argv):
     now = dt.datetime.now(dt.timezone.utc)
     cutoff = (now - dt.timedelta(days=CLOSED_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     budget, started, failed, rows = Budget(), time.time(), [], []
-    assoc, drafts = {}, 0
+    assoc, drafts, carried = {}, 0, 0
+    prev_dir = pathlib.Path(os.environ.get("PREV_RAW_DIR", "raw-prev"))
+    full = os.environ.get("FULL_SWEEP", "") not in ("", "0", "false")
+    stamp = now.strftime(ISO)
+    try:
+        prints = fingerprints(token, allow["org"], [e["name"] for e in allow["repos"]], budget)
+    except RuntimeError as err:
+        print(f"fingerprints unavailable, reading every repo: {err}", file=sys.stderr)
+        prints = {}
     for entry in allow["repos"]:
         name = entry["name"]
         if only and name not in only:
             continue
         before, t0 = budget.cost, time.time()
+        prev = None
+        if (prev_dir / f"{name}.json").exists() and name != os.environ.get("FORCE_FAIL_REPO"):
+            try:
+                prev = json.loads((prev_dir / f"{name}.json").read_text())
+            except json.JSONDecodeError:
+                prev = None
         try:
-            raw = dump_repo(token, allow["org"], name, budget, cutoff,
-                            entry.get("files", ()), entry.get("trees", ()))
+            if should_carry(prev, prints.get(name), now, full):
+                raw, carried = prev, carried + 1
+            else:
+                raw = dump_repo(token, allow["org"], name, budget, cutoff,
+                                entry.get("files", ()), entry.get("trees", ()))
+                raw["fingerprint"], raw["dumpedAt"] = prints.get(name), stamp
         except RuntimeError as err:
             failed.append({"repo": name, "error": str(err)[:300]})
             print(f"FAIL {name}: {err}", file=sys.stderr)
@@ -251,14 +303,14 @@ def main(argv):
         for pr in raw["openPullRequests"]:
             assoc[pr["authorAssociation"]] = assoc.get(pr["authorAssociation"], 0) + 1
         drafts += sum(1 for r in raw["meta"]["releases"]["nodes"] if r["isDraft"])
-        rows.append({"repo": name, "cost": budget.cost - before, "seconds": round(time.time() - t0, 1),
+        rows.append({"repo": name, "readAt": raw["dumpedAt"], "cost": budget.cost - before, "seconds": round(time.time() - t0, 1),
                      "openPRs": len(raw["openPullRequests"]), "openIssues": len(raw["openIssues"]),
                      "openPRTotal": raw["openPullRequestTotal"], "openIssueTotal": raw["openIssueTotal"],
                      "recentlyClosed": len(raw["recentlyClosedPullRequests"]),
                      "partialErrors": len(raw["partialErrors"])})
     report = {
         "generatedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "repos": len(rows), "failed": failed,
+        "repos": len(rows), "carried": carried, "fullSweep": full, "failed": failed,
         "graphqlCost": budget.cost, "graphqlCalls": budget.calls,
         "rateRemaining": budget.remaining, "rateLimit": budget.limit,
         "seconds": round(time.time() - started, 1),

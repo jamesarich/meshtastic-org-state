@@ -50,8 +50,19 @@ jobs:
             echo "could not reach origin to look for the data branch" >&2
             exit 1
           fi
+      - name: Restore the last raw dump
+        uses: actions/cache@v4
+        with:
+          path: raw
+          key: raw-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: raw-
       - name: Dump raw state
-        run: python3 collector/dump.py
+        env:
+          FULL_SWEEP: ${{ github.event_name == 'push' && '1' || '' }}
+        run: |
+          rm -rf raw-prev
+          if [ -d raw ]; then mv raw raw-prev; fi
+          python3 collector/dump.py
       - name: Read pins
         run: python3 collector/pins.py
       - name: Read releases

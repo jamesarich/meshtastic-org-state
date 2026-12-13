@@ -296,7 +296,8 @@
     "protobufTaken",
     "wireOpen",
     "wireMerged",
-    "alignmentOpen"
+    "alignmentOpen",
+    "protobufUnread"
    ]
   }
  }
