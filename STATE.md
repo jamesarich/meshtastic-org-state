@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T21:05:14Z, generation 49163510923.1, 68 public repos. Rebuilt hourly; older than 3 hours is stale. Detail: state/index.json.
+Generated 2026-12-13T21:10:20Z, generation 49164228822.1, 68 public repos. Rebuilt hourly; older than 3 hours is stale. Detail: state/index.json.
 
 ## Releases
 
@@ -24,11 +24,17 @@ Generated 2026-12-13T21:05:14Z, generation 49163510923.1, 68 public repos. Rebui
 - firmware <- web: 2.6.7
 - meshtastic <- design: 77fafb2b0277, 73 behind
 
+## Flow
+
+- firmware 2.8: develop is 47 commits ahead, 34 merged PRs not on the branch, 13 backported, 0 open PRs target it, 18 commits since v2.8.3.65961e2
+- protobuf numbers: 10 wanted by more than one open PR, 47 claims on a number the default branch has since used. Free numbers: state/protobufs.json
+- wire changes with links in other repos: 21 open, 57 merged in 30 days. Alignment topics open: 27. Detail: state/changes.json
+
 ## Queues
 
 - land-now candidates: 2 (firmware #12374 #12438)
 - land-now unknown: 3 (protobufs 2; firmware 1)
-- fork PRs awaiting CI approval: 92 (firmware 63; python 11; protobufs 4; device-ui 3; meshtastic 3; Meshtastic-Android 2; indicator_rp2040 1; Meshtastic-Apple 1)
+- fork PRs awaiting CI approval: 93 (firmware 63; python 11; protobufs 4; meshtastic 4; device-ui 3; Meshtastic-Android 2; indicator_rp2040 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 32 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; network-management-client 2; home-assistant 2; GxEPD2 2; RAK13800-W5100S 1)
 
 ## Repos
@@ -104,6 +110,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49163031852.1
+## Since generation 49163510923.1
 
-- open PRs: Meshtastic-Android -2
+- open PRs: no change

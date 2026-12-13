@@ -179,9 +179,84 @@
         q.forkNoCi.length ? itemTable(q.forkNoCi, 25) : el("p", "muted", "None."))));
   }
 
+  function prLinks(repo, numbers, limit) {
+    var wrap = el("div", "chips");
+    numbers.slice(0, limit).forEach(function (n) { wrap.appendChild(link(repo, n)); });
+    if (numbers.length > limit) wrap.appendChild(el("span", "muted", "and " + (numbers.length - limit) + " more"));
+    return wrap;
+  }
+  var CELL = { shipped: "shipped", in_progress: "in progress", claimed: "claimed", filed_not_started: "filed",
+    not_filed: "not filed", not_applicable: "n/a", not_planned: "not planned" };
+
+  function flow(index, changes, proto) {
+    var root = document.getElementById("view-flow"), line = changes.firmwareLine;
+    if (line) {
+      add(root, add(el("div", "tiles"),
+        tile(line.default + " ahead of " + line.branch, line.ahead, "commits, " + line.behind + " the other way"),
+        tile("Merged, not on " + line.branch, line.developOnly.length, line.backported + " already backported"),
+        tile("On " + line.branch + " since the last tag", line.sinceTag ? line.sinceTag.commits : "–",
+          line.sinceTag ? "commits since " + line.sinceTag.tag : "no tag on this line"),
+        tile("Open PRs targeting " + line.branch, line.openAgainstBranch.length, "backports in review")));
+      add(root, panel("On " + line.default + ", not on " + line.branch,
+        "Pull requests merged to " + line.default + " whose number appears in no commit on " + line.branch
+        + ". A list to pick backports from, not a verdict." + (line.partial ? " The compare was cut short, so this is a lower bound." : ""),
+        prLinks("firmware", line.developOnly.slice().reverse(), 60)));
+    } else {
+      add(root, panel("Firmware release line", "Could not be read on this run."));
+    }
+
+    var clash = proto.collisions.map(function (c) { return [c.scope, c.n, prLinks("protobufs", c.prs, 8)]; });
+    var groups = {}, takenCount = 0;
+    proto.claims.forEach(function (c) {
+      if (!c.taken) return;
+      takenCount += 1;
+      var key = c.pr + " " + c.scope;
+      (groups[key] = groups[key] || { pr: c.pr, scope: c.scope, ns: [] }).ns.push(c.n);
+    });
+    var taken = Object.keys(groups).map(function (k) {
+      var g = groups[k];
+      return [link("protobufs", g.pr), g.scope, g.ns.join(", ")];
+    });
+    add(root, add(el("div", "cols"),
+      panel("Protobuf numbers wanted twice (" + clash.length + ")",
+        "Open pull requests that give the same number in one message or enum to different names. Whichever merges second must renumber.",
+        proto.available ? table([{ t: "Message or enum", mono: 1 }, { t: "Number", num: 1 }, { t: "Pull requests" }], clash)
+          : el("p", "muted", "Could not be read on this run.")),
+      panel("Claims on a number already used (" + takenCount + ")",
+        "The default branch has since given this number to something else, so the pull request needs a new one.",
+        proto.available ? table([{ t: "Pull request" }, { t: "Message or enum", mono: 1 }, { t: "Numbers" }], taken)
+          : el("p", "muted", "Could not be read on this run."))));
+
+    var wire = changes.wire.slice().sort(function (a, b) {
+      return (a.state === b.state ? 0 : a.state === "open" ? -1 : 1) || b.n - a.n;
+    }).slice(0, 40).map(function (w) {
+      var links = el("div", "chips");
+      w.links.forEach(function (l) { add(links, add(el("span", "nw"), link(l.repo, l.n), el("span", "muted", " " + l.state))); });
+      return [link("protobufs", w.n), w.state, w.at, links];
+    });
+    add(root, panel("Wire changes and where they land (" + changes.wire.length + ")",
+      "Protobufs pull requests, open or merged in 30 days, with the pull requests in other repos that reference them. Open first; 40 shown.",
+      changes.wireAvailable ? table([{ t: "Protobufs" }, { t: "State" }, { t: "Date", mono: 1 }, { t: "Referenced by" }], wire)
+        : el("p", "muted", "Could not be read on this run.")));
+
+    var heads = [{ t: "Topic" }, { t: "Done", num: 1 }].concat(changes.platforms.map(function (p) { return { t: p }; }));
+    var topics = changes.alignment.map(function (t) {
+      var a = el("a", "m", "design #" + t.id);
+      a.href = ORG + "design/issues/" + encodeURIComponent(t.id);
+      var name = add(el("div"), a, el("div", "muted", t.untrusted.title));
+      return [name, t.percent === null ? null : t.percent + "%"].concat(changes.platforms.map(function (p) {
+        var state = t.cells[p];
+        return state ? el("span", state === "shipped" ? null : "muted", CELL[state] || state) : null;
+      }));
+    });
+    add(root, panel("Alignment topics (" + topics.length + ")",
+      "Open cross-client topics from the design repo's alignment dashboard, per platform.",
+      changes.alignmentAvailable ? table(heads, topics) : el("p", "muted", "Could not be read on this run.")));
+  }
+
   function show() {
-    var view = location.hash === "#queues" ? "queues" : "overview";
-    ["overview", "queues"].forEach(function (v) { document.getElementById("view-" + v).hidden = v !== view; });
+    var view = location.hash === "#queues" ? "queues" : location.hash === "#flow" ? "flow" : "overview";
+    ["overview", "flow", "queues"].forEach(function (v) { document.getElementById("view-" + v).hidden = v !== view; });
     document.querySelectorAll("nav a[data-view]").forEach(function (a) {
       a.className = a.getAttribute("data-view") === view ? "on" : "";
     });
@@ -200,14 +275,16 @@
 
   window.addEventListener("hashchange", show);
   show();
-  Promise.all([get("platforms.json"), get("state/index.json"), get("state/queues.json")]).then(function (d) {
+  Promise.all([get("platforms.json"), get("state/index.json"), get("state/queues.json"),
+    get("state/changes.json"), get("state/protobufs.json")]).then(function (d) {
     platforms = d[0];
     var index = d[1], hours = (Date.now() - Date.parse(index.generatedAt)) / 36e5;
     document.getElementById("age").textContent = "Data from " + index.generatedAt.replace("T", " ").replace(":00Z", " UTC").replace("Z", " UTC")
       + " · " + Object.keys(index.repos).length + " public repos · generation " + index.generation;
     if (hours > STALE_HOURS) banner("This data is " + Math.round(hours) + " hours old. The last collection run may have failed.");
-    if (d[2].generation !== index.generation) banner("The files on this page come from different runs.");
+    if (d.slice(2).some(function (f) { return f.generation !== index.generation; })) banner("The files on this page come from different runs.");
     overview(index);
+    flow(index, d[3], d[4]);
     queues(index, d[2]);
   }).catch(function (err) {
     document.getElementById("age").textContent = "No data";
