@@ -1,0 +1,325 @@
+{
+ "type": "object",
+ "required": [
+  "generation",
+  "generatedAt",
+  "schemaVersion",
+  "totals",
+  "repos",
+  "ciQueueAvailable",
+  "limits",
+  "needsReview",
+  "stale",
+  "untriaged",
+  "closeCandidates"
+ ],
+ "properties": {
+  "totals": {
+   "type": "object",
+   "required": [
+    "needsReview",
+    "stale",
+    "untriaged",
+    "closeCandidates",
+    "staleByMove",
+    "ciQueued",
+    "ciRunning",
+    "defaultBranchFailing"
+   ],
+   "properties": {
+    "needsReview": {
+     "type": "integer"
+    },
+    "stale": {
+     "type": "integer"
+    },
+    "untriaged": {
+     "type": "integer"
+    },
+    "closeCandidates": {
+     "type": "integer"
+    },
+    "staleByMove": {
+     "type": "object",
+     "required": [
+      "author",
+      "reviewer",
+      "merger",
+      "maintainer"
+     ],
+     "additionalProperties": {
+      "type": "integer"
+     }
+    },
+    "ciQueued": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "ciRunning": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "defaultBranchFailing": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "repos": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "needsReview",
+     "reviewUnknown",
+     "stale",
+     "staleIssues",
+     "untriaged",
+     "untriagedUnknown",
+     "sinceRelease",
+     "ci",
+     "outsiderWait"
+    ],
+    "properties": {
+     "needsReview": {
+      "type": "integer"
+     },
+     "reviewUnknown": {
+      "type": "integer"
+     },
+     "stale": {
+      "type": "object",
+      "required": [
+       "author",
+       "reviewer",
+       "merger",
+       "maintainer"
+      ],
+      "additionalProperties": {
+       "type": "integer"
+      }
+     },
+     "staleIssues": {
+      "type": "integer"
+     },
+     "untriaged": {
+      "type": "integer"
+     },
+     "untriagedUnknown": {
+      "type": "integer"
+     },
+     "sinceRelease": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "ci": {
+      "type": "object",
+      "required": [
+       "default",
+       "failing",
+       "pending",
+       "awaiting"
+      ],
+      "properties": {
+       "default": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "failing": {
+        "type": "integer"
+       },
+       "pending": {
+        "type": "integer"
+       },
+       "awaiting": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   }
+  },
+  "ciQueue": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "queued",
+     "running"
+    ],
+    "properties": {
+     "queued": {
+      "type": "integer"
+     },
+     "running": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "ciQueueAvailable": {
+   "type": "boolean"
+  },
+  "limits": {
+   "type": "object",
+   "required": [
+    "pr",
+    "issue"
+   ],
+   "additionalProperties": {
+    "type": "integer"
+   }
+  },
+  "needsReview": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "repo",
+     "n",
+     "age"
+    ],
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer"
+     },
+     "age": {
+      "type": "integer"
+     },
+     "q": {
+      "type": "integer"
+     },
+     "mv": {
+      "enum": [
+       "author",
+       "reviewer",
+       "merger",
+       "maintainer"
+      ]
+     }
+    }
+   }
+  },
+  "stale": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "repo",
+     "n",
+     "age",
+     "q",
+     "mv"
+    ],
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer"
+     },
+     "age": {
+      "type": "integer"
+     },
+     "q": {
+      "type": "integer"
+     },
+     "mv": {
+      "enum": [
+       "author",
+       "reviewer",
+       "merger",
+       "maintainer"
+      ]
+     }
+    }
+   }
+  },
+  "untriaged": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "repo",
+     "n",
+     "age"
+    ],
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer"
+     },
+     "age": {
+      "type": "integer"
+     },
+     "q": {
+      "type": "integer"
+     },
+     "mv": {
+      "enum": [
+       "author",
+       "reviewer",
+       "merger",
+       "maintainer"
+      ]
+     }
+    }
+   }
+  },
+  "closeCandidates": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "repo",
+     "n",
+     "by",
+     "pr",
+     "merged",
+     "base"
+    ],
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer"
+     },
+     "by": {
+      "type": "string"
+     },
+     "pr": {
+      "type": "integer"
+     },
+     "merged": {
+      "type": "string"
+     },
+     "base": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

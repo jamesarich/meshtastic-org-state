@@ -29,7 +29,13 @@ def pull(**over):
     thread_total = over.pop("thread_total", len(threads))
     suites = over.pop("suites", [suite()])
     ci = over.pop("ci", "SUCCESS")
+    seen = over.pop("seen", [r for r in reviews if r["author"] != OUTSIDER])
+    comments = over.pop("comments", [])
     pr = {
+        "latestReviews": {"totalCount": over.pop("seen_total", len(seen)), "nodes": [
+            {"state": r["state"], "author": r["author"], "submittedAt": r.get("submittedAt", "2026-12-05T00:00:00Z")}
+            for r in seen]},
+        "comments": {"totalCount": len(comments), "nodes": comments},
         "number": 1, "title": "Fix the thing", "isDraft": False,
         "createdAt": "2026-12-01T00:00:00Z", "updatedAt": "2026-12-10T00:00:00Z",
         "baseRefName": "main", "headRefOid": HEAD, "isCrossRepository": False,
@@ -40,6 +46,7 @@ def pull(**over):
         "closingIssuesReferences": {"totalCount": 0, "nodes": []},
         "files": {"totalCount": 2, "nodes": [{"path": "src/a.c"}, {"path": "README.md"}]},
         "commits": {"nodes": [{"commit": {
+            "committedDate": over.pop("committed", "2026-12-02T00:00:00Z"),
             "statusCheckRollup": {"state": ci} if ci else None,
             "checkSuites": {"totalCount": len(suites), "nodes": suites}}}]},
     }
@@ -47,16 +54,26 @@ def pull(**over):
     return pr
 
 
-def merged(number, author, by, at, created="2026-11-01T00:00:00Z"):
+def comment(at, author=OUTSIDER):
+    return {"createdAt": at, "author": author}
+
+
+def merged(number, author, by, at, created="2026-11-01T00:00:00Z", closes=()):
     return {"number": number, "state": "MERGED", "createdAt": created, "updatedAt": at, "closedAt": at,
             "mergedAt": at, "baseRefName": "main", "isCrossRepository": True, "author": author,
-            "mergedBy": by, "mergeCommit": {"oid": "c" * 40}}
+            "mergedBy": by, "mergeCommit": {"oid": "c" * 40},
+            "closingIssuesReferences": {"totalCount": len(closes), "nodes": [
+                {"number": n, "state": state, "repository": {"nameWithOwner": repo}} for repo, n, state in closes]}}
 
 
-def issue(number=7, title="Radio reboots"):
-    return {"number": number, "title": title, "createdAt": "2026-10-01T00:00:00Z",
-            "updatedAt": "2026-10-02T00:00:00Z", "authorAssociation": "NONE", "author": OUTSIDER,
-            "milestone": None, "labels": {"totalCount": 0, "nodes": []}}
+def issue(number=7, title="Radio reboots", created="2026-10-01T00:00:00Z", updated="2026-10-02T00:00:00Z",
+          labels=(), comments=(), comment_total=None, assignees=0, milestone=None):
+    return {"number": number, "title": title, "createdAt": created,
+            "updatedAt": updated, "authorAssociation": "NONE", "author": OUTSIDER,
+            "milestone": milestone, "labels": {"totalCount": len(labels), "nodes": [{"name": n} for n in labels]},
+            "assignees": {"totalCount": assignees},
+            "comments": {"totalCount": len(comments) if comment_total is None else comment_total,
+                         "nodes": list(comments)}}
 
 
 def raw(name, prs=(), issues=(), closed=(), rules=None, tag="v1.2.3"):

@@ -114,7 +114,12 @@ class OutsiderWait(unittest.TestCase):
         prs = [pull(number=4, createdAt="2026-12-03T12:00:00Z"), pull(number=5, isDraft=True),
                pull(number=6, author=MAINTAINER)]
         got = crunch.outsider_wait(raw("x", prs=prs, closed=closed), MERGERS, NOW, "2026-11-13T12:00:00Z")
-        self.assertEqual(got, {"mergedN": 2, "mergedMedianH": 72, "openN": 1, "openMedianD": 10})
+        self.assertEqual(got, {"mergedN": 2, "mergedMedianH": 72, "mergedP75H": 84, "openN": 1, "openMedianD": 10})
+
+    def test_one_merge_is_its_own_p75_and_none_is_null(self):
+        one = [merged(1, OUTSIDER, MAINTAINER, "2026-12-03T00:00:00Z", created="2026-12-01T00:00:00Z")]
+        self.assertEqual(crunch.outsider_wait(raw("x", closed=one), MERGERS, NOW, "2026-11-13T12:00:00Z")["mergedP75H"], 48)
+        self.assertIsNone(crunch.outsider_wait(raw("x"), MERGERS, NOW, "2026-11-13T12:00:00Z")["mergedP75H"])
 
 
 class ClosedWindow(unittest.TestCase):

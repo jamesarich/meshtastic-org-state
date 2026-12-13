@@ -47,7 +47,8 @@
     "mergedN",
     "mergedMedianH",
     "openN",
-    "openMedianD"
+    "openMedianD",
+    "mergedP75H"
    ],
    "properties": {
     "mergedN": {
@@ -91,7 +92,10 @@
      "closes",
      "c",
      "u",
-     "closesOther"
+     "closesOther",
+     "hr",
+     "mv",
+     "q"
     ],
     "properties": {
      "n": {
@@ -166,7 +170,8 @@
        "enum": [
         "th",
         "paths",
-        "ci"
+        "ci",
+        "hr"
        ]
       }
      },
@@ -203,6 +208,26 @@
      },
      "closesOther": {
       "type": "integer"
+     },
+     "hr": {
+      "type": [
+       "boolean",
+       "null"
+      ]
+     },
+     "mv": {
+      "enum": [
+       "author",
+       "reviewer",
+       "merger",
+       "maintainer"
+      ]
+     },
+     "q": {
+      "type": [
+       "integer",
+       "null"
+      ]
      }
     }
    }
@@ -215,7 +240,9 @@
      "n",
      "who",
      "c",
-     "u"
+     "u",
+     "q",
+     "ut"
     ],
     "properties": {
      "n": {
@@ -253,6 +280,18 @@
         "type": "string"
        }
       }
+     },
+     "q": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "ut": {
+      "type": [
+       "boolean",
+       "null"
+      ]
      }
     }
    }

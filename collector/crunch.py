@@ -12,8 +12,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 SCHEMA_VERSION = 1
 PUBLISH_DAYS = 30
 MERGER_DAYS = 90
-BUDGETS = {"STATE.md": 6000, "llms.txt": 2000, "state/index.json": 40000,
+BUDGETS = {"STATE.md": 6000, "llms.txt": 3000, "state/index.json": 44000,
            "state/queues.json": 30000, "state/history.json": 600000,
+           "state/health.json": 40000, "state/trends.json": 80000,
            "state/protobufs.json": 30000, "state/changes.json": 50000, "repo": 100000}
 COUNT_KEYS = ("prs", "issues", "drafts", "landNow", "landUnknown", "awaitingCi", "forkNoCi", "outsiderPrs")
 QUEUE_KEYS = ("landNow", "landUnknown", "awaitingCi", "forkNoCi")
@@ -139,7 +140,78 @@ def top_paths(pr):
     return paths, conn["totalCount"] > len(conn["nodes"])
 
 
-def pr_item(pr, mergers, repo, listed=()):
+STALE_DAYS = {"pr": 30, "issue": 90}
+HEALTH_ROWS = 40
+TREND_DAYS = 90
+MOVES = ("author", "reviewer", "merger", "maintainer")
+FEATURE_LABEL = re.compile(r"enhancement|feature|documentation|question", re.I)
+INTAKE_LABEL = re.compile(r"bug|triage", re.I)  # labels an issue form applies on its own
+
+
+def quiet_days(item, events, now):
+    """Whole days since a person last did something. `updatedAt` caps it: commit dates are the author's to set."""
+    stamps = [item["createdAt"]] + [at for at, actor in events if at and not is_bot(actor)]
+    last = min(max(stamps), item["updatedAt"]) if item["updatedAt"] >= item["createdAt"] else item["createdAt"]
+    return max((now - ts(last)).days, 0)
+
+
+def human_review(pr):
+    """True when a person other than the author has reviewed; None when the review list is cut short."""
+    conn = pr["latestReviews"]
+    author = (pr.get("author") or {}).get("login")
+    for review in conn["nodes"]:
+        actor = review.get("author")
+        if actor and not is_bot(actor) and actor.get("login") != author:
+            return True
+    return None if conn["totalCount"] > len(conn["nodes"]) else False
+
+
+def whose_move(item):
+    """The class of person an open PR waits on, never a login."""
+    if item["wa"]:
+        return "maintainer"
+    if item["draft"] or item["rv"] == "changes" or item["ci"] in ("FAILURE", "ERROR") or item["ms"] == "DIRTY" \
+            or item["th"]:
+        return "author"
+    return "merger" if item["rv"] == "approved" else "reviewer"
+
+
+def untriaged(issue, mergers, since):
+    """A report since the last release that nobody with merge rights has touched; None when comments are cut short."""
+    labels = [n["name"] for n in issue["labels"]["nodes"]]
+    if issue["createdAt"] < since or any(FEATURE_LABEL.search(name) for name in labels):
+        return False
+    if issue["assignees"]["totalCount"] or issue.get("milestone") \
+            or issue["labels"]["totalCount"] > len(labels) or any(not INTAKE_LABEL.search(name) for name in labels):
+        return False
+    comments = issue["comments"]
+    if any((c.get("author") or {}).get("login") in mergers for c in comments["nodes"]):
+        return False
+    return None if comments["totalCount"] > len(comments["nodes"]) else True
+
+
+def last_release(raw):
+    dates = [r["publishedAt"] for r in raw["meta"]["releases"]["nodes"] if not r["isDraft"] and r.get("publishedAt")]
+    return max(dates) if dates else None
+
+
+def close_candidates(raws, org, listed):
+    """Open issues that a merged PR says it closes. GitHub closes them itself only on a default-branch merge."""
+    seen = {}
+    for name, raw in raws.items():
+        for pr in raw["recentlyClosedPullRequests"]:
+            if not pr.get("mergedAt"):
+                continue
+            for ref in pr["closingIssuesReferences"]["nodes"]:
+                owner, _, repo = ref["repository"]["nameWithOwner"].partition("/")
+                if ref["state"] == "OPEN" and owner == org and repo in listed:
+                    seen.setdefault((repo, ref["number"]), {"repo": repo, "n": ref["number"], "by": name,
+                                                           "pr": pr["number"], "merged": pr["mergedAt"][:10],
+                                                           "base": safe_branch(pr["baseRefName"])})
+    return sorted(seen.values(), key=lambda r: (r["merged"], r["repo"], r["n"]))
+
+
+def pr_item(pr, mergers, repo, listed=(), now=None):
     review = review_state(pr, mergers)
     threads, threads_partial = unresolved_threads(pr)
     paths, paths_partial = top_paths(pr)
@@ -168,16 +240,23 @@ def pr_item(pr, mergers, repo, listed=()):
             "author": clean_text((pr.get("author") or {}).get("login"), 40),
         },
     }
+    events = [(head_commit(pr).get("committedDate"), None)]
+    events += [(c["createdAt"], c.get("author")) for c in pr["comments"]["nodes"]]
+    events += [(r.get("submittedAt"), r.get("author")) for r in pr["latestReviews"]["nodes"]]
+    item["hr"], item["mv"] = human_review(pr), whose_move(item)
+    item["q"] = quiet_days(pr, events, now) if now else None
     partial = [k for k, flag in (("th", threads_partial), ("paths", paths_partial),
-                                 ("ci", suites_partial(pr))) if flag]
+                                 ("ci", suites_partial(pr)), ("hr", item["hr"] is None)) if flag]
     if partial:
         item["partial"] = partial
     return item
 
 
-def issue_item(issue, mergers):
+def issue_item(issue, mergers, now=None, since=""):
+    events = [(c["createdAt"], c.get("author")) for c in issue["comments"]["nodes"]]
     return {
         "n": issue["number"], "who": author_class(issue.get("author"), mergers),
+        "q": quiet_days(issue, events, now) if now else None, "ut": untriaged(issue, mergers, since),
         "c": issue["createdAt"][:10], "u": issue["updatedAt"][:10],
         "untrusted": {
             "title": clean_text(issue["title"]),
@@ -208,7 +287,9 @@ def outsider_wait(raw, mergers, now, since):
     days = [(now - ts(pr["createdAt"])).total_seconds() / 86400
             for pr in raw["openPullRequests"]
             if not pr["isDraft"] and author_class(pr.get("author"), mergers) == "outsider"]
+    p75 = statistics.quantiles(hours, n=4, method="inclusive")[2] if len(hours) > 1 else (hours[0] if hours else None)
     return {"mergedN": len(hours), "mergedMedianH": round(statistics.median(hours)) if hours else None,
+            "mergedP75H": round(p75) if hours else None,
             "openN": len(days), "openMedianD": round(statistics.median(days)) if days else None}
 
 
@@ -326,7 +407,9 @@ def history_rows(prev_rows, index, recent_hours=48, max_days=730):
     The success test compares against day one, so that row never falls off.
     """
     fw = index["repos"].get("firmware", {}).get("counts", {})
+    health = index.get("health") or {}
     row = {"generation": index["generation"], "at": index["generatedAt"], **index["totals"],
+           **{k: health.get(k) for k in ("needsReview", "stale", "untriaged", "closeCandidates") if k in health},
            "firmwareAwaitingCi": fw.get("awaitingCi"), "firmwareLandNow": fw.get("landNow")}
     rows = [r for r in prev_rows if r.get("generation") != row["generation"]] + [row]
     edge = (ts(row["at"]) - dt.timedelta(hours=recent_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -337,9 +420,72 @@ def history_rows(prev_rows, index, recent_hours=48, max_days=730):
     return rows[:1] + daily + recent if len(rows) > 1 else rows
 
 
-def build_repo(name, raw, mergers, now, since, listed=()):
-    prs = [pr_item(pr, mergers, raw["repo"], listed) for pr in raw["openPullRequests"]]
-    issues = [issue_item(i, mergers) for i in raw["openIssues"]]
+def repo_health(raw, prs, issues, wait, limits):
+    """The per-repo counts behind the Health view."""
+    live = [p for p in prs if not p["draft"]]
+    stale = [p for p in live if p["q"] > limits["pr"]]
+    default = ((raw["meta"]["defaultBranchRef"] or {}).get("target") or {}).get("statusCheckRollup")
+    return {
+        "needsReview": sum(p["hr"] is False for p in live), "reviewUnknown": sum(p["hr"] is None for p in live),
+        "stale": {move: sum(p["mv"] == move for p in stale) for move in MOVES},
+        "staleIssues": sum(i["q"] > limits["issue"] for i in issues),
+        "untriaged": sum(i["ut"] is True for i in issues), "untriagedUnknown": sum(i["ut"] is None for i in issues),
+        "sinceRelease": (last_release(raw) or "")[:10] or None,
+        "ci": {"default": default["state"] if default else None,
+               "failing": sum(p["ci"] in ("FAILURE", "ERROR") for p in live),
+               "pending": sum(p["ci"] in ("PENDING", "EXPECTED") for p in live),
+               "awaiting": sum(p["wa"] for p in prs)},
+        "outsiderWait": wait, "limits": limits,
+    }
+
+
+def health_doc(docs, health, candidates, flow, now):
+    """state/health.json: per-repo counts, the oldest rows of each queue, and totals."""
+    def rows(pick, key, extra=()):
+        out = [dict({"repo": name, "n": item["n"], "age": age_days(item, now)}, **{k: item[k] for k in extra})
+               for name, doc in docs.items() for kind in ("prs", "issues") for item in doc[kind] if pick(kind, name, item)]
+        out.sort(key=lambda r: (-r[key], r["repo"], r["n"]))
+        return out
+    needs = rows(lambda kind, name, item: kind == "prs" and not item["draft"] and item["hr"] is False, "age")
+    stale = rows(lambda kind, name, item: kind == "prs" and not item["draft"]
+                 and item["q"] > health[name]["limits"]["pr"], "q", ("q", "mv"))
+    fresh = rows(lambda kind, name, item: kind == "issues" and item["ut"] is True, "age")
+    queue = (flow or {}).get("ciQueue")
+    totals = {
+        "needsReview": len(needs), "stale": len(stale), "untriaged": len(fresh), "closeCandidates": len(candidates),
+        "staleByMove": {move: sum(r["mv"] == move for r in stale) for move in MOVES},
+        "ciQueued": sum(r["queued"] for r in queue.values()) if queue else None,
+        "ciRunning": sum(r["running"] for r in queue.values()) if queue else None,
+        "defaultBranchFailing": sorted(n for n, h in health.items() if h["ci"]["default"] in ("FAILURE", "ERROR")),
+    }
+    quiet = {"needsReview": 0, "reviewUnknown": 0, "staleIssues": 0, "untriaged": 0, "untriagedUnknown": 0}
+    busy = {name: {k: v for k, v in h.items() if k != "limits"} for name, h in health.items()
+            if docs[name]["prs"] or any(h[k] for k in quiet)}
+    return {"totals": totals, "repos": busy, "ciQueue": queue, "ciQueueAvailable": queue is not None,
+            "limits": STALE_DAYS,
+            "needsReview": needs[:HEALTH_ROWS], "stale": stale[:HEALTH_ROWS], "untriaged": fresh[:HEALTH_ROWS],
+            "closeCandidates": candidates[:HEALTH_ROWS]}
+
+
+def trend_rows(prev_rows, health, totals, now):
+    """state/trends.json: one row a day, today's replaced on every run."""
+    day = now.strftime("%Y-%m-%d")
+    repos = {}
+    for name, h in health.items():
+        wait = h["outsiderWait"]
+        if wait["openN"] >= 3 or wait["mergedN"] >= 3:
+            repos[name] = [wait["openN"], wait["openMedianD"], wait["mergedN"], wait["mergedMedianH"],
+                           h["needsReview"], sum(h["stale"].values())]
+    row = {"day": day, "org": {k: totals[k] for k in ("needsReview", "stale", "untriaged", "closeCandidates")},
+           "repos": repos}
+    rows = [r for r in prev_rows if isinstance(r, dict) and str(r.get("day", "")) < day] + [row]
+    return rows[-TREND_DAYS:]
+
+
+def build_repo(name, raw, mergers, now, since, listed=(), limits=None):
+    released = last_release(raw) or since
+    prs = [pr_item(pr, mergers, raw["repo"], listed, now) for pr in raw["openPullRequests"]]
+    issues = [issue_item(i, mergers, now, released) for i in raw["openIssues"]]
     merged, closed = closed_items(raw, since)
     counts = {
         "prs": len(prs), "issues": len(issues), "drafts": sum(p["draft"] for p in prs),
@@ -353,8 +499,9 @@ def build_repo(name, raw, mergers, now, since, listed=()):
            "prs": prs, "issues": issues, "merged": merged, "closed": closed}
     default = raw["meta"]["defaultBranchRef"]
     ci = ((default or {}).get("target") or {}).get("statusCheckRollup")
-    entry = {"readAt": raw.get("dumpedAt"), "rules": working_rules(raw), "ci": ci["state"] if ci else None, "counts": counts, "outsiderWait": wait}
-    return doc, entry
+    entry = {"readAt": raw.get("dumpedAt"), "rules": working_rules(raw), "ci": ci["state"] if ci else None, "counts": counts,
+             "outsiderWait": {k: v for k, v in wait.items() if k != "mergedP75H"}}
+    return doc, entry, repo_health(raw, prs, issues, wait, dict(STALE_DAYS, **(limits or {})))
 
 
 def age_days(item, now):
@@ -451,6 +598,17 @@ def state_md(index, queues, prev):
         detail = "; ".join(f"{r} " + (" ".join(f"#{n}" for n in ns) if key == "landNow" else str(len(ns)))
                            for r, ns in sorted(per.items(), key=lambda kv: -len(kv[1]))[:8])
         lines.append(f"- {labels[key]}: {len(queues[key])}" + (f" ({detail})" if detail else ""))
+    health = index["health"]
+    moves = ", ".join(f"{move} {health['staleByMove'][move]}" for move in MOVES)
+    lines += ["", "## Health", "",
+              f"- open PRs no person but the author has reviewed: {health['needsReview']}",
+              f"- PRs quiet for more than {STALE_DAYS['pr']} days: {health['stale']}, waiting on: {moves}",
+              f"- reports since each repo's last release that no maintainer has touched: {health['untriaged']}",
+              f"- open issues a merged PR says it closes: {health['closeCandidates']}",
+              f"- workflow runs queued {known(health['ciQueued'])}, running {known(health['ciRunning'])}; "
+              f"default branch failing in {len(health['defaultBranchFailing'])} repos"
+              + (": " + ", ".join(health["defaultBranchFailing"][:8]) if health["defaultBranchFailing"] else ""),
+              "- Detail and trends: state/health.json, state/trends.json"]
     lines += ["", "## Repos", "",
               "repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI", ""]
     for name, entry in sorted(repos.items(), key=lambda kv: -(kv[1]["counts"]["prs"] + kv[1]["counts"]["issues"])):
@@ -484,7 +642,11 @@ Before pushing to a pull request, check that pull request live; this is as old a
   default branch has since used that number), and numbers two open PRs both want.
 - state/changes.json: protobufs PRs with the PRs in other repos that reference them, open alignment topics
   per platform, and the firmware release line (PRs merged to the default branch but not on the release branch).
-- state/history.json: one row of totals per generation.
+- state/history.json: one row of totals per generation for 48 hours, then one a day.
+- state/health.json: per repo and org-wide: open PRs with no review from a person other than the author,
+  PRs quiet past the limit by whose move it is, untriaged reports since the last release, open issues a
+  merged PR says it closes, CI state, outsider wait. Lists hold the 40 oldest rows; totals count all.
+- state/trends.json: one row a day of the health totals and per-repo outsider wait.
 - state/queues.json: land-now candidates, land-now unknown, fork PRs awaiting CI approval, fork PRs with no CI.
 - state/repos/<repo>.json: open PRs and issues, PRs merged and closed in {days} days. May be split; see `parts`.
 
@@ -492,22 +654,25 @@ Open PR fields: n number, sha head commit, base branch, draft, ms merge state, c
 rv review at head (approved, changes, stale, unverified, none), th unresolved threads, fork,
 wa awaiting CI approval, noCi, who (insider, outsider, bot, unknown), land (candidate, unknown, null),
 closes, closesOther count of closing links outside the swept repos, c created, u updated,
-partial fields that are lower bounds, untrusted.paths top-level directories touched.
+partial fields that are lower bounds, untrusted.paths top-level directories touched,
+hr reviewed by a person other than the author (null when unknown), q days since a person last acted,
+mv whose move (author, reviewer, merger, maintainer). Issues: q, and ut untriaged since the last release.
 """
 
 
-def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=(), flow=None):
+def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=(), flow=None, prev_trends=()):
     """Every published file as {path: text}."""
     org = allow["org"]
     mergers = find_mergers(raws, (now - dt.timedelta(days=MERGER_DAYS)).strftime(ISO))
     since = (now - dt.timedelta(days=PUBLISH_DAYS)).strftime(ISO)
     stamp = {"generation": generation, "generatedAt": now.strftime(ISO), "schemaVersion": SCHEMA_VERSION}
-    files, docs, repos = {}, {}, {}
+    files, docs, repos, health = {}, {}, {}, {}
+    listed = {e["name"] for e in allow["repos"]}
     for entry in allow["repos"]:
         name = entry["name"]
         if name not in raws:
             continue
-        doc, summary = build_repo(name, raws[name], mergers, now, since, {e["name"] for e in allow["repos"]})
+        doc, summary, health[name] = build_repo(name, raws[name], mergers, now, since, listed, entry.get("stale"))
         docs[name] = doc
         parts = fit_repo(name, dict(doc, **stamp), BUDGETS["repo"])
         for path, part in parts.items():
@@ -516,6 +681,9 @@ def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=
                            release=release_summary(releases.get("github", {}).get(name)))
     queues = build_queues(docs, now)
     flow = flow or {}
+    health_file = health_doc(docs, health, close_candidates(raws, org, listed), flow, now)
+    files["state/health.json"] = encode(dict(stamp, **health_file))
+    files["state/trends.json"] = encode(dict(stamp, rows=trend_rows(list(prev_trends), health, health_file["totals"], now)))
     proto = protobufs_doc(flow)
     changes = changes_doc(flow, {e["name"] for e in allow["repos"]})
     have_proto, have_wire, have_align = proto["available"], changes["wireAvailable"], changes["alignmentAvailable"]
@@ -532,7 +700,7 @@ def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=
     files["state/changes.json"] = encode(dict(stamp, **changes))
     index = dict(stamp, org=org, insiders=len(mergers), repos=repos, pins=pin_rows(pins),
                  pinErrors=len(pins.get("errors", [])), releaseErrors=len(releases.get("errors", [])),
-                 channels=release_channels(releases), flow=flow_summary,
+                 channels=release_channels(releases), flow=flow_summary, health=health_file["totals"],
                  totals={k: sum(r["counts"][k] for r in repos.values()) for k in COUNT_KEYS})
     files["state/index.json"] = encode(index)
     files["state/queues.json"] = encode(dict(stamp, **queues))
@@ -547,6 +715,7 @@ def main():
     out = pathlib.Path(os.environ.get("OUT_DIR", "out"))
     prev_path = pathlib.Path(os.environ.get("PREV_DIR", "prev")) / "state" / "index.json"
     hist_path = prev_path.with_name("history.json")
+    trend_path = prev_path.with_name("trends.json")
     flow_path = raw_dir / "_flow.json"
     allow = json.loads((HERE / "allowlist.json").read_text())
     report = json.loads((raw_dir / "_report.json").read_text())
@@ -560,7 +729,8 @@ def main():
                   ts(report["generatedAt"]), os.environ.get("GENERATION", "local"),
                   json.loads(prev_path.read_text()) if prev_path.exists() else None,
                   json.loads(hist_path.read_text())["rows"] if hist_path.exists() else (),
-                  json.loads(flow_path.read_text()) if flow_path.exists() else None)
+                  json.loads(flow_path.read_text()) if flow_path.exists() else None,
+                  json.loads(trend_path.read_text())["rows"] if trend_path.exists() else ())
     for path, text in files.items():
         target = out / path
         target.parent.mkdir(parents=True, exist_ok=True)

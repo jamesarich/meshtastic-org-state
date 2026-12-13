@@ -1,0 +1,51 @@
+{
+ "type": "object",
+ "required": [
+  "generation",
+  "generatedAt",
+  "schemaVersion",
+  "rows"
+ ],
+ "properties": {
+  "rows": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "day",
+     "org",
+     "repos"
+    ],
+    "properties": {
+     "day": {
+      "type": "string"
+     },
+     "org": {
+      "type": "object",
+      "required": [
+       "needsReview",
+       "stale",
+       "untriaged",
+       "closeCandidates"
+      ],
+      "additionalProperties": {
+       "type": "integer"
+      }
+     },
+     "repos": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

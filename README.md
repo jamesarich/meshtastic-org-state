@@ -18,9 +18,11 @@ hours.
 | `state/queues.json` | Land-now candidates, fork PRs awaiting CI approval, fork PRs with no CI |
 | `state/protobufs.json` | Next free number per message and enum, numbers open PRs claim, numbers two PRs both want |
 | `state/changes.json` | Protobufs PRs with the PRs that reference them, alignment topics, the firmware release line |
-| `state/history.json` | One row of totals per generation |
+| `state/history.json` | One row of totals per generation for 48 hours, then one a day |
+| `state/health.json` | PRs no person has reviewed, quiet PRs by whose move it is, untriaged reports, close candidates, CI pressure, outsider wait |
+| `state/trends.json` | One row a day of the health totals and per-repo outsider wait |
 | `state/repos/<repo>.json` | Open PRs and issues, PRs merged and closed in 30 days |
-| `index.html` | The page: Overview, Flow and Queues |
+| `index.html` | The page: Overview, Flow, Queues and Health |
 
 Text written by contributors (titles, labels, paths, logins) appears only in
 fields named `untrusted`. A value of `unknown` means the collector could not

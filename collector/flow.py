@@ -311,6 +311,29 @@ def wire_changes(token, raw, listed, since, budget):
     return sorted(rows, key=lambda r: -r["n"])
 
 
+CI_QUEUE_REPOS = 12
+
+
+def busiest(raws, limit=CI_QUEUE_REPOS):
+    """The repos with the most open PRs: where queued CI is worth a call."""
+    ranked = sorted(raws, key=lambda name: (-len(raws[name]["openPullRequests"]), name))
+    return [name for name in ranked[:limit] if raws[name]["openPullRequests"]]
+
+
+def ci_queue(token, raws):
+    """Workflow runs queued and running right now, for the busiest repos. Read live on every run."""
+    out = {}
+    for name in busiest(raws):
+        counts = {}
+        for key, status in (("queued", "queued"), ("running", "in_progress")):
+            total = dump.rest(token, f"/repos/{ORG}/{name}/actions/runs?status={status}&per_page=1")["total_count"]
+            if type(total) is not int:
+                raise FlowFormatError("run count is not a number")
+            counts[key] = total
+        out[name] = counts
+    return out
+
+
 def collect(raw_dir, token, allow, since):
     budget, out, errors = dump.Budget(), {}, []
     listed = {e["name"] for e in allow["repos"]}
@@ -334,7 +357,8 @@ def collect(raw_dir, token, allow, since):
         with urllib.request.urlopen(req, timeout=60) as resp:
             return alignment_rows(json.load(resp))
     read("alignment", alignment)
-    return {**out, "errors": errors, "graphqlCost": budget.cost}
+    read("ciQueue", lambda: ci_queue(token, {name: load(name) for name in listed if (raw_dir / f"{name}.json").exists()}))
+    return {**out, "errors": errors, "graphqlCost": budget.cost, "rest": dict(dump.REST_SEEN)}
 
 
 def main():

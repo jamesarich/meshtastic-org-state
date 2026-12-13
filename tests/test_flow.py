@@ -216,5 +216,36 @@ class FlowInTheSnapshot(unittest.TestCase):
         self.assertIn("at least 2 merged PRs not on the branch", files["STATE.md"])
 
 
+class CiQueue(unittest.TestCase):
+    RAWS = {"quiet": {"openPullRequests": []}, "b": {"openPullRequests": [1, 2]}, "a": {"openPullRequests": [1, 2]},
+            "busy": {"openPullRequests": [1, 2, 3]}}
+
+    def test_the_busiest_repos_come_first_and_empty_ones_are_skipped(self):
+        self.assertEqual(flow.busiest(self.RAWS), ["busy", "a", "b"])
+        self.assertEqual(flow.busiest(self.RAWS, limit=1), ["busy"])
+
+    def stub(self, answer):
+        asked = []
+
+        def rest(token, path):
+            asked.append(path)
+            return answer(path)
+        real, flow.dump.rest = flow.dump.rest, rest
+        self.addCleanup(setattr, flow.dump, "rest", real)
+        return asked
+
+    def test_queued_and_running_counts_are_read_per_repo(self):
+        asked = self.stub(lambda path: {"total_count": 7 if "status=queued" in path else 2})
+        got = flow.ci_queue("t", {"busy": self.RAWS["busy"], "quiet": self.RAWS["quiet"]})
+        self.assertEqual(got, {"busy": {"queued": 7, "running": 2}})
+        self.assertEqual(asked, ["/repos/meshtastic/busy/actions/runs?status=queued&per_page=1",
+                                 "/repos/meshtastic/busy/actions/runs?status=in_progress&per_page=1"])
+
+    def test_an_answer_without_a_count_is_an_error_not_a_zero(self):
+        self.stub(lambda path: {"total_count": None})
+        with self.assertRaises(flow.FlowFormatError):
+            flow.ci_queue("t", {"busy": self.RAWS["busy"]})
+
+
 if __name__ == "__main__":
     unittest.main()

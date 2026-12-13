@@ -7,6 +7,7 @@ import pathlib
 import re
 import sys
 import time
+import zlib
 import urllib.error
 import urllib.request
 
@@ -15,6 +16,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 CLOSED_DAYS = 90  # the outsider rule reads 90 days of merges; crunch publishes 30
 REST = "https://api.github.com"
 CARRY_HOURS = 6  # a repo with no visible change is still re-read this often: CI and merge state move silently
+PENDING_HOURS = 1  # sooner when its last read had CI still running
+SHAPE = 2  # raise when a query gains a field crunch reads, so an older cached dump is not reused
 ISO = "%Y-%m-%dT%H:%M:%SZ"
 
 OPEN_PRS = """
@@ -32,10 +35,13 @@ query($owner:String!,$name:String!,$cursor:String){
         assignees{totalCount}
         reviewRequests{totalCount}
         latestOpinionatedReviews(first:10){totalCount nodes{state author{login __typename} commit{oid}}}
+        latestReviews(first:10){totalCount nodes{state submittedAt author{login __typename}}}
+        comments(last:5){totalCount nodes{createdAt author{login __typename}}}
         reviewThreads(first:50){totalCount nodes{isResolved}}
         closingIssuesReferences(first:5){totalCount nodes{number repository{nameWithOwner}}}
         files(first:100){totalCount nodes{path}}
         commits(last:1){nodes{commit{
+          committedDate
           statusCheckRollup{state}
           checkSuites(first:20){totalCount nodes{conclusion status workflowRun{event}}}
         }}}
@@ -56,7 +62,7 @@ query($owner:String!,$name:String!,$cursor:String){
         milestone{title}
         labels(first:10){totalCount nodes{name}}
         assignees{totalCount}
-        comments{totalCount}
+        comments(last:5){totalCount nodes{createdAt author{login __typename}}}
       }
     }
   }
@@ -74,6 +80,7 @@ query($owner:String!,$name:String!,$cursor:String){
         author{login __typename}
         mergedBy{login __typename}
         mergeCommit{oid}
+        closingIssuesReferences(first:5){totalCount nodes{number state repository{nameWithOwner}}}
       }
     }
   }
@@ -129,15 +136,34 @@ def fingerprints(token, owner, names, budget):
     return {name: json.dumps(data[f"r{i}"], sort_keys=True) for i, name in enumerate(names)}
 
 
+def ci_pending(raw):
+    """True when the last read saw CI still running on the default branch or on any open PR."""
+    def state(commit):
+        return ((commit or {}).get("statusCheckRollup") or {}).get("state")
+    heads = [((pr.get("commits") or {}).get("nodes") or [{}])[0].get("commit") for pr in raw.get("openPullRequests", [])]
+    default = ((raw.get("meta") or {}).get("defaultBranchRef") or {}).get("target")
+    return any(state(c) in ("PENDING", "EXPECTED") for c in heads + [default])
+
+
+def carry_hours(name, pending):
+    """How long a dump may be reused. Repos expire up to two hours apart so they are not all re-read in one run."""
+    if pending:
+        return PENDING_HOURS
+    return CARRY_HOURS - (zlib.crc32(name.encode()) % 8) / 4
+
+
 def should_carry(prev, fingerprint, now, full=False, max_hours=CARRY_HOURS):
     """Reuse the last dump of a repo only when nothing visible changed and it is recent enough."""
-    if full or not prev or not fingerprint or prev.get("fingerprint") != fingerprint:
+    if full or not prev or not fingerprint or prev.get("fingerprint") != fingerprint or prev.get("shape") != SHAPE:
         return False
     try:
         read = dt.datetime.strptime(prev["dumpedAt"], ISO).replace(tzinfo=dt.timezone.utc)
     except (KeyError, TypeError, ValueError):
         return False
     return dt.timedelta(0) <= now - read < dt.timedelta(hours=max_hours)
+
+
+REST_SEEN = {"calls": 0, "limit": None, "remaining": None}
 
 
 class Budget:
@@ -210,6 +236,8 @@ def rest(token, path):
         "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
         "User-Agent": "org-state-collector"})
     with urllib.request.urlopen(req, timeout=60) as resp:
+        REST_SEEN.update(calls=REST_SEEN["calls"] + 1, limit=resp.headers.get("x-ratelimit-limit"),
+                         remaining=resp.headers.get("x-ratelimit-remaining"))
         return json.load(resp)
 
 
@@ -289,12 +317,12 @@ def main(argv):
             except json.JSONDecodeError:
                 prev = None
         try:
-            if should_carry(prev, prints.get(name), now, full):
+            if should_carry(prev, prints.get(name), now, full, carry_hours(name, ci_pending(prev or {}))):
                 raw, carried = prev, carried + 1
             else:
                 raw = dump_repo(token, allow["org"], name, budget, cutoff,
                                 entry.get("files", ()), entry.get("trees", ()))
-                raw["fingerprint"], raw["dumpedAt"] = prints.get(name), stamp
+                raw["fingerprint"], raw["dumpedAt"], raw["shape"] = prints.get(name), stamp, SHAPE
         except RuntimeError as err:
             failed.append({"repo": name, "error": str(err)[:300]})
             print(f"FAIL {name}: {err}", file=sys.stderr)
@@ -310,7 +338,7 @@ def main(argv):
                      "partialErrors": len(raw["partialErrors"])})
     report = {
         "generatedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "repos": len(rows), "carried": carried, "fullSweep": full, "failed": failed,
+        "repos": len(rows), "carried": carried, "fullSweep": full, "rest": dict(REST_SEEN), "failed": failed,
         "graphqlCost": budget.cost, "graphqlCalls": budget.calls,
         "rateRemaining": budget.remaining, "rateLimit": budget.limit,
         "seconds": round(time.time() - started, 1),

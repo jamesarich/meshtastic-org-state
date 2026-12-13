@@ -12,7 +12,8 @@
   "releaseErrors",
   "channels",
   "totals",
-  "flow"
+  "flow",
+  "health"
  ],
  "properties": {
   "generation": {

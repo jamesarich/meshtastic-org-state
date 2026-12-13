@@ -6,7 +6,7 @@ import helpers  # noqa: F401  puts collector/ on the path
 import dump
 
 NOW = dt.datetime(2026, 12, 13, 12, 0, tzinfo=dt.timezone.utc)
-PREV = {"fingerprint": "abc", "dumpedAt": "2026-12-13T09:00:00Z"}
+PREV = {"fingerprint": "abc", "dumpedAt": "2026-12-13T09:00:00Z", "shape": dump.SHAPE}
 
 
 class Carry(unittest.TestCase):
@@ -25,6 +25,24 @@ class Carry(unittest.TestCase):
     def test_a_dump_with_no_read_time_or_no_fingerprint_is_not_reused(self):
         self.assertFalse(dump.should_carry({"fingerprint": "abc"}, "abc", NOW))
         self.assertFalse(dump.should_carry({"fingerprint": None, "dumpedAt": PREV["dumpedAt"]}, None, NOW))
+
+    def test_a_dump_from_an_older_query_shape_is_not_reused(self):
+        self.assertFalse(dump.should_carry(dict(PREV, shape=dump.SHAPE - 1), "abc", NOW))
+        self.assertFalse(dump.should_carry({k: v for k, v in PREV.items() if k != "shape"}, "abc", NOW))
+
+    def test_a_repo_with_ci_running_is_re_read_within_the_hour(self):
+        pending = {"openPullRequests": [{"commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "PENDING"}}}]}}]}
+        quiet = {"openPullRequests": [{"commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "SUCCESS"}}}]}},
+                                      {"commits": {"nodes": []}}]}
+        branch = {"openPullRequests": [], "meta": {"defaultBranchRef": {"target": {"statusCheckRollup": {"state": "PENDING"}}}}}
+        self.assertEqual([dump.ci_pending(r) for r in (pending, quiet, branch, {})], [True, False, True, False])
+        self.assertEqual(dump.carry_hours("firmware", True), 1)
+        self.assertFalse(dump.should_carry(dict(PREV, dumpedAt="2026-12-13T10:30:00Z"), "abc", NOW, max_hours=dump.carry_hours("x", True)))
+
+    def test_repos_expire_between_four_and_six_hours_and_not_all_at_once(self):
+        hours = {dump.carry_hours(f"repo-{i}", False) for i in range(60)}
+        self.assertTrue(all(4 < h <= 6 for h in hours))
+        self.assertGreaterEqual(len(hours), 6)
 
     def test_a_read_time_in_the_future_is_not_trusted(self):
         self.assertFalse(dump.should_carry(dict(PREV, dumpedAt="2026-12-13T13:00:00Z"), "abc", NOW))
