@@ -17,11 +17,11 @@ hours.
 | `state/index.json` | Per repo: working rules, default-branch CI, releases, counts, outside-contributor wait |
 | `state/queues.json` | Land-now candidates, fork PRs awaiting CI approval, fork PRs with no CI |
 | `state/protobufs.json` | Next free number per message and enum, numbers open PRs claim, numbers two PRs both want |
-| `state/changes.json` | Protobufs PRs with the PRs that reference them, alignment topics, the firmware release line |
+| `state/changes.json` | Protobufs PRs with the PRs that reference them, alignment topics, the firmware release line, what each client's production release holds of that line's protobufs |
 | `state/history.json` | One row of totals per generation for 48 hours, then one a day |
-| `state/health.json` | PRs no person has reviewed, quiet PRs by whose move it is, untriaged reports, close candidates, CI pressure, outsider wait |
+| `state/health.json` | PRs no person has reviewed, quiet PRs by whose move it is, untriaged reports, first PRs no maintainer has answered, close candidates, CI pressure, outsider wait |
 | `state/trends.json` | One row a day of the health totals and per-repo outsider wait |
-| `state/repos/<repo>.json` | Open PRs and issues, PRs merged and closed in 30 days |
+| `state/repos/<repo>.json` | Open PRs and issues, PRs merged in 30 days with the first release holding each, where merges landed, PRs closed in 30 days |
 | `index.html` | The page: Overview, Flow, Queues and Health |
 
 Text written by contributors (titles, labels, paths, logins) appears only in

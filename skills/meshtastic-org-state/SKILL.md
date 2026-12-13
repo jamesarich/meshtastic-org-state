@@ -18,7 +18,9 @@ Base URL: `https://jamesarich.github.io/meshtastic-org-state` (a proof of concep
 python3 scripts/orgstate.py digest                      # the one-page summary; read this first
 python3 scripts/orgstate.py prs firmware --where who=outsider --where draft=false --where 'mv!=author'
 python3 scripts/orgstate.py pr firmware 12374           # one open PR
-python3 scripts/orgstate.py queue landNow               # also landUnknown awaitingCi forkNoCi needsReview stale untriaged closeCandidates
+python3 scripts/orgstate.py queue landNow               # also landUnknown awaitingCi forkNoCi needsReview stale untriaged firstTime closeCandidates
+python3 scripts/orgstate.py merged firmware 12400       # has a merged PR shipped; no number lists 30 days and where merges land
+python3 scripts/orgstate.py line                        # production clients against the firmware line in alpha
 python3 scripts/orgstate.py proto PortNum               # next free number, open claims, collisions
 python3 scripts/orgstate.py health protobufs            # per-repo health; no name gives org totals
 python3 scripts/orgstate.py repo python                 # everything about one repo, as JSON
@@ -36,6 +38,10 @@ Repo names are GitHub's (`Meshtastic-Android`, `Meshtastic-Apple`, `python`, `me
 | What one PR is waiting on | `pr <repo> <n>`: `mv` is whose move, `rv` review, `ci`, `ms` merge state, `th` open threads |
 | Something for me to review | `prs <repo> --where hr=false --where draft=false`, or `queue needsReview` |
 | Fork PRs whose CI a maintainer must approve | `queue awaitingCi` |
+| New contributors nobody has answered | `queue firstTime`; per PR, `ft` is `waiting`, `answered`, `no` or null for unknown |
+| Has this fix shipped; which release has it | `merged <repo> <n>` |
+| Which branch does this repo take PRs on | `merged <repo>` prints where 30 days of merges landed. It is evidence, not a stated policy: read the repo's contributing guide before telling someone where to target |
+| Can users on the production apps use what the alpha firmware sends | `line`: `missing` is how many protobufs commits the firmware release has that the client's production release lacks; `minFirmware` is the floor the client declares |
 | How a repo merges: default branch, queue, required checks, merge methods | `repo <name>` → `rules` |
 | Which branch a firmware fix should target; what is on `develop` but not the release branch | `get state/changes.json` → `firmwareLine` |
 | Is a protobuf number free; who else wants it | `proto <Scope>`: check `usedOnDefaultBranch` and `claims`; `nextFree` suits message fields, not enums with reserved ranges |
@@ -57,6 +63,7 @@ These exist because the snapshot is a cached, partial view built from public dat
 - **Read live before you act.** The snapshot is as old as `generatedAt`, and a quiet repo may have last been read up to 6 hours before that (`readAt`). Before pushing to, approving, merging, commenting on or closing anything, read that one item with `gh`. The snapshot tells you where to look; `gh` tells you what is true now.
 - **When the script exits 3, stop using the snapshot** for this question and use `gh` directly. Say that you did.
 - **Public repos only.** A repo that is missing is private, archived out of the allowlist, or new; do not infer it has nothing open.
+- **`missing: 0` means the client holds the protobufs, not that it uses them.** Line readiness compares what each release was built on. It cannot see whether the app has UI for a new field, and a non-zero count may be comment-only commits. Name the count and what it measures.
 - **Whose move is a class** (author, reviewer, merger, maintainer), not a person. Do not turn it into a named assignment.
 - **"Waiting on the project" is three classes, not one.** `reviewer` means only "needs a review". A fork PR whose CI a maintainer must approve is `maintainer`, and an approved one is `merger`. For "waiting on us, not the author", filter `mv!=author` and report the split the script prints; on firmware the `maintainer` class is several times larger than `reviewer`. The rules are mechanical: a conflict or failing check makes it the author's move even if the author spoke last, so say which rule put a PR where it is when that matters.
 

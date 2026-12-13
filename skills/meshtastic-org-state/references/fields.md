@@ -41,7 +41,13 @@ All files carry `generation`, `generatedAt` and `schemaVersion`. Files from one 
 
 `n`, `who`, `c`, `u`, `q` (days since a person last commented), `ut` (untriaged: true, false, or null for unknown), `untrusted` (`title`, `labels`, `milestone`).
 
-`merged[]` and `closed[]` hold PRs merged or closed in the last 30 days: `n`, `at`, and for merged `base` and `sha`.
+`merged[]` and `closed[]` hold PRs merged or closed in the last 30 days: `n`, `at`, and for merged `base`, `sha` and `rel`.
+
+- `rel`: the first release holding the merged PR: `{tag, ch, by}`. `ch` is firmware's channel (`alpha`, `beta`, `stable`) or elsewhere `prerelease` or `release`. `by` is `sha` when the merge commit is in the release, `ref` when only a commit whose subject ends in `(#n)` is, as a cherry-pick or backport writes it. `null` means no release published since the merge holds it. `"unknown"` means a release that might hold it was too large to read whole, or the scan failed.
+- Only releases with a version in the tag count. A rolling tag such as `snapshot` is not a release here.
+- `mergeTargets`: `[{base, n}]`, the four branches most merged PRs landed on in 30 days. Evidence of where the repo takes work, not a policy.
+
+`ft` on an open PR: `waiting` is an author's first PR to the repo that nobody with merge evidence has commented on or reviewed; `answered` is a first PR someone has; `no` is not a first PR; `null` is unknown. First means the `first-contribution` label, or no merged PR by that author in the repo. The reply check reads the last five comments and the latest reviews, so a long thread with no maintainer in view is `null`.
 
 ## Queues and what each detector checks
 
@@ -81,6 +87,8 @@ Queue lists in `health.json` hold the 40 oldest rows; `totals` counts all of the
 - `firmwareLine`: `branch` (the release line), `default`, `ahead`/`behind` (commits), `developOnly` (PR numbers merged to the default branch and not on the release branch), `backported`, `openAgainstBranch`, `sinceTag`, `partial` (the commit list was cut short, so `developOnly` is a lower bound).
 - `wire[]`: a protobufs PR (`n`, `state`, `at`) and `links` to PRs in other swept repos that reference it. Thin outside protobufs: most cross-repo work is not cross-referenced.
 - `alignment[]`: open design topics with a `cells` state per platform (`shipped`, `in_progress`, `filed_not_started`, `not_filed`, ...) and `percent`.
+
+- `readiness`: the firmware `line`, its newest release `tag` and `channel`, the `protobufs` commit that release was built on, and per client `{repo, source, version, tag, pin, missing, holds, minFirmware, minDeclared}`. `version` is what `source` (Play Store, App Store, PyPI, GitHub release) offers users; `tag` is the repo's release for it, `null` when none matches. `missing` is the count of protobufs commits the firmware release has that the client release lacks, `holds` is `missing == 0`, both `null` when unknown. `minDeclared: false` means the client declares no minimum firmware; `minDeclared: true` with `minFirmware: null` means it could not be read.
 
 ## `state/health.json` and `state/trends.json`
 

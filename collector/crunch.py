@@ -16,7 +16,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 SCHEMA_VERSION = 1
 PUBLISH_DAYS = 30
 MERGER_DAYS = 90
-BUDGETS = {"STATE.md": 6000, "llms.txt": 3000, "state/index.json": 44000,
+BUDGETS = {"STATE.md": 6000, "llms.txt": 3600, "state/index.json": 44000,
            "state/queues.json": 30000, "state/history.json": 600000,
            "state/health.json": 40000, "state/trends.json": 80000,
            "state/protobufs.json": 30000, "state/changes.json": 50000, "repo": 100000}
@@ -767,14 +767,19 @@ Before pushing to a pull request, check that pull request live; this is as old a
   ranges on the default branch for scopes open PRs touch, numbers open PRs claim (taken means the
   default branch has since used that number), and numbers two open PRs both want.
 - state/changes.json: protobufs PRs with the PRs in other repos that reference them, open alignment topics
-  per platform, and the firmware release line (PRs merged to the default branch but not on the release branch).
+  per platform, the firmware release line (PRs merged to the default branch but not on the release branch), and
+  readiness: per client production release, the protobufs commits it lacks of the line's newest firmware release
+  (`missing`, null when unknown) and the minimum firmware it declares.
 - state/history.json: one row of totals per generation for 48 hours, then one a day.
 - state/health.json: per repo and org-wide: open PRs with no review from a person other than the author,
   PRs quiet past the limit by whose move it is, untriaged reports since the last release (held between 14
-  and 90 days back), open issues a merged PR says it closes, CI state, outsider wait. Lists hold the 40 oldest rows; totals count all.
+  and 90 days back), first PRs to a repo no maintainer has answered, open issues a merged PR says it closes,
+  CI state, outsider wait. Lists hold the 40 oldest rows; totals count all.
 - state/trends.json: one row a day of the health totals and per-repo outsider wait.
 - state/queues.json: land-now candidates, land-now unknown, fork PRs awaiting CI approval, fork PRs with no CI.
-- state/repos/<repo>.json: open PRs and issues, PRs merged and closed in {days} days. May be split; see `parts`.
+- state/repos/<repo>.json: open PRs and issues, PRs merged and closed in {days} days, mergeTargets (where
+  merges landed, as evidence). A merged PR's `rel` is the first release holding it, null for none yet,
+  "unknown" when not read. May be split; see `parts`.
 
 Open PR fields: n number, sha head commit, base branch, draft, ms merge state, ci check rollup,
 rv review at head (approved, changes, stale, unverified, none), th unresolved threads, fork,
@@ -782,7 +787,8 @@ wa awaiting CI approval, noCi, who (insider, outsider, bot, unknown), land (cand
 closes, closesOther count of closing links outside the swept repos, c created, u updated,
 partial fields that are lower bounds, untrusted.paths top-level directories touched,
 hr reviewed by a person other than the author (null when unknown), q days since a person last acted,
-mv whose move (author, reviewer, merger, maintainer). Issues: q, and ut untriaged since the last release.
+mv whose move (author, reviewer, merger, maintainer), ft first PR to the repo (waiting, answered, no, null).
+Issues: q, and ut untriaged since the last release.
 """
 
 

@@ -286,6 +286,7 @@ class Readiness(unittest.TestCase):
 class ClientRow(unittest.TestCase):
     def test_a_store_version_with_no_release_tag_leaves_the_rest_unknown(self):
         client = reach.CLIENTS[0]
+        Stub(self, reach.dump, "rest", lambda token, path: self.fail(f"read {path} with no tag to read it at"))
         got = reach._client_row("t", client, {client["repo"]: raw("a", tag="v2.8.4")}, {"playStore": {"version": "2.8.5"}},
                                 "f" * 40, [])
         self.assertEqual((got["version"], got["tag"], got["missing"], got["minDeclared"]), ("2.8.5", None, None, True))

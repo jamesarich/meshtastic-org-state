@@ -59,6 +59,15 @@ class Filters(unittest.TestCase):
         prs = [{"mv": "maintainer"}, {"mv": "reviewer"}, {"mv": "maintainer"}]
         self.assertEqual(orgstate.by_move(prs), "reviewer 1, maintainer 2")
 
+    def test_a_merged_pr_reads_as_shipped_unshipped_or_unknown_and_never_blurs_them(self):
+        shipped = orgstate.release_words({"tag": "v2.8.3", "ch": "alpha", "by": "sha"})
+        backport = orgstate.release_words({"tag": "v2.8.3", "ch": "alpha", "by": "ref"})
+        self.assertIn("first in v2.8.3 (alpha)", shipped)
+        self.assertNotIn("backport", shipped)
+        self.assertIn("backport", backport)
+        self.assertEqual((orgstate.release_words(None), orgstate.release_words("unknown")),
+                         ("in no release yet", "release unknown"))
+
     def test_one_clause_that_does_not_match_drops_the_item(self):
         self.assertFalse(orgstate.matches(self.PR, ["mv=reviewer", "hr=true"]))
 
