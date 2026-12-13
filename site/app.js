@@ -265,11 +265,11 @@
     var ready = changes.readiness;
     if (ready) {
       add(root, panel("Production clients against firmware " + ready.tag + (ready.channel ? " (" + ready.channel + ")" : ""),
-        "For each client's production release: the protobufs it was built on, and how many protobufs commits the firmware release has that it lacks. Zero means it holds everything this firmware can send. The minimum firmware is what the client declares, where it declares one.",
+        "For each client's production release: the protobufs it was built on, and how many protobufs commits the firmware release has that it lacks. Zero means it holds everything this firmware can send. The minimum firmware is what the client declares, where the collector knows of a declaration.",
         table([{ t: "Client" }, { t: "Production release", mono: 1 }, { t: "From" }, { t: "Protobufs", mono: 1 }, { t: "Commits short", num: 1 }, { t: "Minimum firmware", mono: 1 }],
           ready.clients.map(function (c) {
             return [repoName(c.repo), c.version, c.source, c.pin ? String(c.pin).slice(0, 12) : null,
-              c.missing === null ? "unknown" : c.missing, c.minDeclared ? (c.minFirmware || "unknown") : "none declared"];
+              c.missing === null ? "unknown" : c.missing, c.minDeclared ? (c.minFirmware || "unknown") : "none known"];
           }))));
     } else {
       add(root, panel("Production clients against the firmware line", "Could not be read on this run."));

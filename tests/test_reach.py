@@ -91,6 +91,18 @@ class EarlierMerges(unittest.TestCase):
         got, asked = self.ask(pairs, counts=[0] * len(pairs))
         self.assertEqual((len(asked), len(got["x"])), (2, len(pairs)))
 
+    def test_a_failed_or_empty_answer_leaves_the_author_unknown_and_keeps_what_was_held(self):
+        prev = {"x": {"regular": {"merged": True, "at": "2026-01-01T00:00:00Z"}}}
+
+        def gql(token, query, variables, budget):
+            if "author:u0" in query:
+                raise RuntimeError("502")
+            return {"a0": None, "a1": {"issueCount": 0}}, []
+        Stub(self, reach.dump, "gql", gql)
+        pairs = [("x", f"u{i}") for i in range(reach.SEARCH_BATCH)] + [("x", "v1"), ("x", "v2"), ("x", "regular")]
+        got = reach.earlier_merges("t", sorted(pairs), prev, NOW, None)
+        self.assertEqual(sorted(got["x"]), ["regular", "v2"])
+
     def test_has_merged_is_kept_for_good_and_never_merged_is_asked_again_after_a_day(self):
         old = (NOW - dt.timedelta(hours=reach.RECHECK_HOURS + 1)).strftime(reach.ISO)
         recent = (NOW - dt.timedelta(hours=1)).strftime(reach.ISO)
@@ -118,6 +130,18 @@ class ReleasePairs(unittest.TestCase):
         self.assertEqual([(before, rel["tagName"]) for before, rel in reach.release_pairs(doc, SINCE)],
                          [("v2.0.0", "v2.1.0")])
 
+    def test_a_hotfix_on_an_older_line_does_not_come_between_two_releases_of_a_newer_one(self):
+        doc = with_releases(release("v2.8.2.aaaaaaa", "2026-11-04T00:00:00Z", pre=True),
+                            release("v2.7.27.bbbbbbb", "2026-11-20T00:00:00Z"),
+                            release("v2.8.3.ccccccc", "2026-11-30T00:00:00Z", pre=True),
+                            release("v2.7.26.ddddddd", "2026-06-24T00:00:00Z"))
+        self.assertEqual([(before, rel["tagName"]) for before, rel in reach.release_pairs(doc, SINCE)],
+                         [("v2.7.26.ddddddd", "v2.7.27.bbbbbbb"), ("v2.8.2.aaaaaaa", "v2.8.3.ccccccc")])
+
+    def test_the_first_release_of_a_line_is_measured_from_the_release_before_it(self):
+        doc = with_releases(release("v2.7.26", "2026-10-01T00:00:00Z"), release("v2.8.0", "2026-12-01T00:00:00Z"))
+        self.assertEqual([before for before, _ in reach.release_pairs(doc, SINCE)], ["v2.7.26"])
+
     def test_the_oldest_release_the_dump_holds_has_nothing_to_measure_from(self):
         doc = with_releases(release("v0.1.0", "2026-12-01T00:00:00Z"))
         self.assertEqual([before for before, _ in reach.release_pairs(doc, SINCE)], [None])
@@ -125,12 +149,14 @@ class ReleasePairs(unittest.TestCase):
 
 class SubjectRefs(unittest.TestCase):
     def test_the_number_a_subject_ends_in_is_the_pr_and_a_revert_is_not_a_release_of_it(self):
-        got = reach.subject_refs(["Fix GPS (#12)\n\nSee (#99)", 'Revert "Fix GPS (#12)" (#13)', "Mention #14 in passing",
-                                  "Backport (#15) "])
-        self.assertEqual(got, {12, 15})
+        got = reach.subject_refs(["Fix GPS (#12)\n\nSee (#99)", 'Revert "Fix GPS (#16)" (#13)', "Mention #14 in passing",
+                                  "Backport (#15) ", "Fix LoRa (#20) (#21)"])
+        self.assertEqual(got, {12, 15, 20, 21})
 
 
 class ScanReleases(unittest.TestCase):
+    KEY = "v2.0.0...v2.1.0@2026-12-01T00:00:00Z"
+
     def setUp(self):
         self.calls = []
         self.pages = {}
@@ -159,20 +185,47 @@ class ScanReleases(unittest.TestCase):
         self.assertEqual(len(self.calls), reach.COMPARE_PAGES)
 
     def test_a_release_read_on_an_earlier_run_costs_nothing(self):
-        prev = [row("v2.1.0", "2026-12-01T00:00:00Z", ["a"], [1])]
-        prev[0]["key"] = "v2.0.0...v2.1.0"
+        prev = [dict(row("v2.1.0", "2026-12-01T00:00:00Z", ["a"], [1]), key=self.KEY)]
         got = reach.scan_releases("t", "x", self.doc, SINCE, prev, [0])
         self.assertEqual((got[0]["shas"], self.calls), (["a"], []))
+
+    def test_a_release_cut_again_on_the_same_tag_is_read_again(self):
+        self.total, self.pages = 1, {1: [("old", "One (#1)")]}
+        first = reach.scan_releases("t", "x", self.doc, SINCE, None, [9])
+        self.doc["meta"]["releases"]["nodes"][1]["publishedAt"] = "2026-12-02T00:00:00Z"
+        self.pages = {1: [("new", "One (#1)")]}
+        got = reach.scan_releases("t", "x", self.doc, SINCE, first, [9])
+        self.assertEqual((first[0]["shas"], got[0]["shas"]), (["old"], ["new"]))
+
+    def test_each_page_read_is_counted_against_the_allowance(self):
+        self.total, self.pages = 3, {1: [("a", "x"), ("b", "x")], 2: [("c", "x")]}
+        allowance = [9]
+        reach.scan_releases("t", "x", self.doc, SINCE, None, allowance)
+        self.assertEqual(allowance, [7])
+
+    def test_a_release_that_could_not_be_read_is_unknown_now_and_asked_again_next_run(self):
+        doc = with_releases(release("v2.0.0", "2026-10-01T00:00:00Z"), release("v2.0.1", "2026-11-20T00:00:00Z"),
+                            release("v2.1.0", "2026-12-01T00:00:00Z"))
+        good = dict(row("v2.0.1", "2026-11-20T00:00:00Z", ["kept"], [4]), key="v2.0.0...v2.0.1@2026-11-20T00:00:00Z")
+        self.total = 1
+        got = reach.scan_releases("t", "x", doc, SINCE, [good], [0])
+        self.assertEqual([(r["tag"], r["shas"], r["partial"], r.get("failed", False)) for r in got],
+                         [("v2.0.1", ["kept"], False, False), ("v2.1.0", [], True, True)])
+        self.pages = {1: [("a", "One (#1)")]}
+        again = reach.scan_releases("t", "x", doc, SINCE, got, [9])
+        self.assertEqual((again[1]["shas"], again[1].get("failed", False)), (["a"], False))
 
     def test_the_first_release_of_a_repo_is_partial_and_spends_no_call(self):
         doc = with_releases(release("v0.1.0", "2026-12-01T00:00:00Z"))
         got = reach.scan_releases("t", "x", doc, SINCE, None, [0])
         self.assertEqual((got[0]["partial"], self.calls), (True, []))
 
-    def test_a_spent_allowance_stops_the_scan_and_does_not_guess(self):
+    def test_a_spent_allowance_reads_nothing_and_does_not_guess(self):
         self.total = 1
-        with self.assertRaises(RuntimeError):
-            reach.scan_releases("t", "x", self.doc, SINCE, None, [0])
+        got = reach.scan_releases("t", "x", self.doc, SINCE, None, [0])
+        self.assertEqual((got[0]["partial"], self.calls), (True, []))
+        merged_pr = {"number": 1, "mergedAt": "2026-11-20T00:00:00Z", "mergeCommit": {"oid": SHA}}
+        self.assertEqual(crunch.release_of(merged_pr, got, lambda tag: None), "unknown")
 
     def test_one_repo_that_cannot_be_read_does_not_take_the_others_down(self):
         self.total, self.pages = 1, {1: [("a", "One (#1)")]}
@@ -305,6 +358,106 @@ class ClientRow(unittest.TestCase):
         self.assertEqual((got["tag"], got["minFirmware"], got["pin"], got["missing"]), ("v2.8.5", "2.5.14", None, None))
 
 
+class ClientPins(unittest.TestCase):
+    """Each kind of pin is read at the client's release tag and compared the right way round."""
+    LINE = "f" * 40
+
+    def read(self, index, answers):
+        import base64
+        asked = []
+
+        def rest(token, path):
+            asked.append(path)
+            for part, answer in answers.items():
+                if part in path:
+                    return {"content": base64.b64encode(answer.encode()).decode()} if isinstance(answer, str) else answer
+            raise OSError(path)
+        Stub(self, reach.dump, "rest", rest)
+        client = reach.CLIENTS[index]
+        version = {"Meshtastic-Android": "2.8.5", "Meshtastic-Apple": "2.7.30", "web": "v2.8.2", "python": "2.7.11"}
+        releases = {"playStore": {"version": "2.8.5"}, "appStore": {"version": "2.7.30"}, "pypi": {"version": "2.7.11"},
+                    "github": {"web": {"full": {"tag": "v2.8.2"}}}}
+        tag = version[client["repo"]]
+        raws = {client["repo"]: raw("c", tag=tag if tag in ("v2.8.2", "2.7.11") else f"v{tag}")}
+        return reach._client_row("t", client, raws, releases, self.LINE, ["v2.8.4", "v2.8.3"] + [f"v1.{i}" for i in range(9)]), asked
+
+    def test_a_maven_pin_is_the_catalog_version_at_the_release_tag(self):
+        got, asked = self.read(0, {"config.properties?ref=v2.8.5": "MIN_FW_VERSION=2.5.14\n",
+                                   "libs.versions.toml?ref=v2.8.5": '[versions]\nmeshtastic-protobufs = "2.8.3"\n',
+                                   f"/protobufs/compare/v2.8.3...{self.LINE}": {"ahead_by": 12}})
+        self.assertEqual((got["pin"], got["missing"], got["minFirmware"]), ("v2.8.3", 12, "2.5.14"))
+
+    def test_a_submodule_pin_is_the_commit_at_the_release_tag(self):
+        sha = "a" * 40
+        got, asked = self.read(3, {"/python/contents/protobufs?ref=2.7.11": {"type": "submodule", "sha": sha},
+                                   f"/protobufs/compare/{sha}...{self.LINE}": {"ahead_by": 384}})
+        self.assertEqual((got["pin"], got["missing"], got["minDeclared"]), (sha, 384, False))
+
+    def test_a_vendored_copy_is_matched_to_the_protobufs_tag_with_the_same_tree(self):
+        def listing(oid):
+            return [{"name": "meshtastic", "type": "dir", "sha": oid}]
+        got, asked = self.read(2, {"/web/contents/packages/protobufs?ref=v2.8.2": listing("t83"),
+                                   "/protobufs/contents/?ref=v2.8.4": listing("t84"),
+                                   "/protobufs/contents/?ref=v2.8.3": listing("t83"),
+                                   f"/protobufs/compare/v2.8.3...{self.LINE}": {"ahead_by": 87}})
+        self.assertEqual((got["pin"], got["missing"]), ("v2.8.3", 87))
+
+    def test_only_the_newest_protobufs_tags_are_tried_for_a_vendored_copy(self):
+        got, asked = self.read(2, {"/web/contents/packages/protobufs?ref=v2.8.2": [
+            {"name": "meshtastic", "type": "dir", "sha": "nomatch"}], "/protobufs/contents/": [
+            {"name": "meshtastic", "type": "dir", "sha": "other"}]})
+        self.assertEqual((got["pin"], got["missing"]), (None, None))
+        self.assertEqual(sum("/protobufs/contents/" in path for path in asked), reach.TREE_REFS)
+
+    def test_an_unreadable_minimum_does_not_stop_the_pin_from_being_read(self):
+        got, asked = self.read(0, {"config.properties": "MIN_FW_VERSION=2.5.14\nMIN_FW_VERSION=2.6.0\n",
+                                   "libs.versions.toml": '[versions]\nmeshtastic-protobufs = "2.8.3"\n',
+                                   "/protobufs/compare/": {"ahead_by": 0}})
+        self.assertEqual((got["minFirmware"], got["pin"], got["missing"]), (None, "v2.8.3", 0))
+
+
+class CarriedBetweenRuns(unittest.TestCase):
+    def test_a_run_right_after_another_asks_github_for_none_of_the_reach_answers(self):
+        import json
+        import pathlib
+        import tempfile
+        calls = []
+        folder = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, folder)
+        doc = with_releases(release("v2.0.0", "2026-10-01T00:00:00Z"), release("v2.1.0", "2026-12-01T00:00:00Z"))
+        doc["openPullRequests"] = [pull(reviews=[])]
+        (folder / "x.json").write_text(json.dumps(doc))
+        (folder / "_releases.json").write_text("{}")
+        line = {"branch": "2.8", "sinceTag": {"tag": "v2.8.3.abcdef1", "commits": 1}}
+        client = {"version": None, "missing": 0, "minFirmware": None, "minDeclared": False}
+        prev = {"firstTime": {"x": {"newcomer": {"merged": True, "at": "2026-01-01T00:00:00Z"}}},
+                "released": {"x": [dict(row("v2.1.0", "2026-12-01T00:00:00Z", ["a"], [1]),
+                                        key="v2.0.0...v2.1.0@2026-12-01T00:00:00Z")]},
+                "readiness": {"tag": "v2.8.3.abcdef1", "protobufs": {"commit": "f" * 40, "tag": None, "ahead": None},
+                              "clients": [dict(client, repo=c["repo"]) for c in reach.CLIENTS]}}
+
+        def refuse(*args, **kwargs):
+            calls.append(args[1:2])
+            raise OSError("no network in this test")
+        for module, name in ((flow.dump, "rest"), (flow.dump, "gql"), (flow.urllib.request, "urlopen")):
+            Stub(self, module, name, refuse)
+        Stub(self, flow, "firmware_line", lambda token, raw: line)
+        for name in ("protobuf_numbers", "wire_changes", "ci_queue"):
+            Stub(self, flow, name, lambda *a, **k: {})
+        (folder / "firmware.json").write_text(json.dumps(doc))
+        proto = dict(doc)
+        proto["meta"] = dict(doc["meta"], refs={"nodes": []})
+        (folder / "protobufs.json").write_text(json.dumps(proto))
+        prev["released"].update(firmware=prev["released"]["x"], protobufs=prev["released"]["x"])
+        prev["firstTime"].update(firmware=prev["firstTime"]["x"], protobufs=prev["firstTime"]["x"])
+        got = flow.collect(folder, "t", helpers.allow("x", "firmware", "protobufs"), SINCE, prev, NOW)
+        self.assertEqual([e["source"] for e in got["errors"]], ["alignment"])
+        self.assertEqual(calls, [()])  # the alignment fetch, which this test refuses
+        self.assertEqual(got["released"]["x"][0]["shas"], ["a"])
+        self.assertTrue(got["firstTime"]["x"]["newcomer"]["merged"])
+        self.assertEqual(got["readiness"]["clients"][0]["missing"], 0)
+
+
 def item(pr, looked=None, authors=()):
     return crunch.pr_item(pr, MERGERS, "meshtastic/x", (), NOW, set(authors), looked)
 
@@ -328,6 +481,9 @@ class FirstTimeOnAPr(unittest.TestCase):
         new = item(pull(reviews=[]), {"newcomer": {"merged": False, "at": "x"}})
         old = item(pull(reviews=[]), {"newcomer": {"merged": True, "at": "x"}})
         self.assertEqual((new["ft"], old["ft"], item(pull(reviews=[]))["ft"]), ("waiting", "no", None))
+
+    def test_a_pr_from_a_deleted_account_is_unknown_and_counted_as_such(self):
+        self.assertIsNone(item(pull(author=None, reviews=[]))["ft"])
 
     def test_a_maintainer_or_a_bot_is_never_a_first_timer(self):
         self.assertEqual(item(labeled("first-contribution", author=MAINTAINER))["ft"], "no")
@@ -369,6 +525,19 @@ class ReleaseOfAMergedPr(unittest.TestCase):
         self.assertEqual({m["n"]: m["rel"] and m["rel"]["tag"] for m in doc["merged"]}, {7: "v2.0.0", 8: None})
         self.assertEqual(doc["mergeTargets"], [{"base": "2.8", "n": 1}, {"base": "main", "n": 1}])
 
+    def test_a_release_whose_tag_is_not_shaped_like_a_version_is_unknown_not_a_tag_called_unknown(self):
+        rows = [row("v2.8.6-internal.3", "2026-11-25T00:00:00Z", [SHA])]
+        self.assertEqual(crunch.release_of(self.PR, rows, lambda tag: None), "unknown")
+
+    def test_a_firmware_release_takes_its_channel_from_the_firmware_list(self):
+        import json
+        tag = "v2.8.3.65961e2"
+        flow_doc = {"released": {"firmware": [row(tag, "2026-11-25T00:00:00Z", [SHA], pre=True)]}}
+        files = crunch.build({"firmware": raw("firmware", closed=[merged(7, OUTSIDER, MAINTAINER, "2026-11-20T00:00:00Z")])},
+                             {"edges": [], "errors": []}, {"firmwareChannels": {"alpha": [tag]}},
+                             helpers.allow("firmware"), NOW, "g", flow=flow_doc)
+        self.assertEqual(json.loads(files["state/repos/firmware.json"])["merged"][0]["rel"]["ch"], "alpha")
+
     def test_merge_targets_list_the_most_used_branches_and_stop(self):
         rows = [{"base": "main"}] * 3 + [{"base": f"side-{i}"} for i in range(9)] + [{"base": "2.8"}] * 2
         got = crunch.merge_targets(rows)
@@ -386,6 +555,16 @@ class ReadinessDoc(unittest.TestCase):
         got = crunch.readiness(flow_doc)
         self.assertEqual([c["holds"] for c in got["clients"]], [True, False, None])
         self.assertIsNone(crunch.readiness({}))
+
+    def test_the_digest_says_unknown_for_a_client_that_could_not_be_read(self):
+        client = {"repo": "web", "source": "GitHub release", "version": "v2.8.2", "tag": "v2.8.2", "pin": "v2.8.1",
+                  "minFirmware": None, "minDeclared": False}
+        flow_doc = {"readiness": {"line": "2.8", "tag": "v2.8.3.abcdef1", "channel": "alpha",
+                                  "protobufs": {"commit": "f" * 40, "tag": "v2.8.3", "ahead": 12},
+                                  "clients": [dict(client, missing=None), dict(client, repo="python", missing=0)]}}
+        files = crunch.build({"x": raw("x")}, {"edges": [], "errors": []}, {}, helpers.allow("x"), NOW, "g",
+                             flow=flow_doc)
+        self.assertIn("lacks: web unknown, python 0", files["STATE.md"])
 
     def test_text_read_from_a_client_file_is_published_only_when_it_looks_like_a_version(self):
         client = {"repo": "web", "source": "GitHub release", "version": "v2.8.2", "tag": "v2.8.2", "pin": "v2.8.1",

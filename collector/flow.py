@@ -359,7 +359,7 @@ def released(token, raws, since, prev):
     for name, raw in sorted(raws.items()):
         try:
             out[name] = reach.scan_releases(token, name, raw, since, (prev or {}).get(name), allowance)
-        except (RuntimeError, KeyError, TypeError, OSError):
+        except Exception:  # an odd release list: this repo is unknown, the others are still read
             out[name] = None
     return out
 

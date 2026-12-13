@@ -43,7 +43,7 @@ All files carry `generation`, `generatedAt` and `schemaVersion`. Files from one 
 
 `merged[]` and `closed[]` hold PRs merged or closed in the last 30 days: `n`, `at`, and for merged `base`, `sha` and `rel`.
 
-- `rel`: the first release holding the merged PR: `{tag, ch, by}`. `ch` is firmware's channel (`alpha`, `beta`, `stable`) or elsewhere `prerelease` or `release`. `by` is `sha` when the merge commit is in the release, `ref` when only a commit whose subject ends in `(#n)` is, as a cherry-pick or backport writes it. `null` means no release published since the merge holds it. `"unknown"` means a release that might hold it was too large to read whole, or the scan failed.
+- `rel`: the first release holding the merged PR: `{tag, ch, by}`. `ch` is firmware's channel (`alpha`, `beta`, `stable`) or elsewhere `prerelease` or `release`. `by` is `sha` when the merge commit is in the release, `ref` when only a commit whose subject carries `(#n)` is, as a cherry-pick or backport writes it. `null` means no release published since the merge holds it. `"unknown"` means a release that might hold it was too large to read whole, or the scan failed.
 - Only releases with a version in the tag count. A rolling tag such as `snapshot` is not a release here.
 - `mergeTargets`: `[{base, n}]`, the four branches most merged PRs landed on in 30 days. Evidence of where the repo takes work, not a policy.
 
@@ -88,7 +88,7 @@ Queue lists in `health.json` hold the 40 oldest rows; `totals` counts all of the
 - `wire[]`: a protobufs PR (`n`, `state`, `at`) and `links` to PRs in other swept repos that reference it. Thin outside protobufs: most cross-repo work is not cross-referenced.
 - `alignment[]`: open design topics with a `cells` state per platform (`shipped`, `in_progress`, `filed_not_started`, `not_filed`, ...) and `percent`.
 
-- `readiness`: the firmware `line`, its newest release `tag` and `channel`, the `protobufs` commit that release was built on, and per client `{repo, source, version, tag, pin, missing, holds, minFirmware, minDeclared}`. `version` is what `source` (Play Store, App Store, PyPI, GitHub release) offers users; `tag` is the repo's release for it, `null` when none matches. `missing` is the count of protobufs commits the firmware release has that the client release lacks, `holds` is `missing == 0`, both `null` when unknown. `minDeclared: false` means the client declares no minimum firmware; `minDeclared: true` with `minFirmware: null` means it could not be read.
+- `readiness`: the firmware `line`, its newest release `tag` and `channel`, the `protobufs` commit that release was built on, and per client `{repo, source, version, tag, pin, missing, holds, minFirmware, minDeclared}`. `version` is what `source` (Play Store, App Store, PyPI, GitHub release) offers users; `tag` is the repo's release for it, `null` when none matches. `missing` is the count of protobufs commits the firmware release has that the client release lacks, `holds` is `missing == 0`, both `null` when unknown. `minDeclared: false` means the collector knows of no minimum firmware declared in that client and reads no file for one; `minDeclared: true` with `minFirmware: null` means it could not be read.
 
 ## `state/health.json` and `state/trends.json`
 

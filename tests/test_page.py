@@ -53,7 +53,7 @@ class Page(unittest.TestCase):
     def test_readiness_shows_the_shortfall_and_tells_unknown_from_none_declared(self):
         flow = self.render(FLOW)["view-flow"]["text"]
         self.assertIn("Production clients against firmware v2.8.3.abcdef1 (alpha)", flow)
-        self.assertIn("v2.8.2 GitHub release v2.8.1 87 none declared", flow)
+        self.assertIn("v2.8.2 GitHub release v2.8.1 87 none known", flow)
         self.assertIn("unknown unknown", flow)
 
     def test_a_run_without_readiness_says_so(self):

@@ -76,9 +76,14 @@ def earlier_merges(token, pairs, prev, now, budget):
         aliases = " ".join(
             f'a{i}:search(query:"repo:{ORG}/{repo} is:pr is:merged author:{login}",type:ISSUE,first:1){{issueCount}}'
             for i, (repo, login) in enumerate(batch))
-        data, _ = dump.gql(token, "query{rateLimit{cost remaining limit} %s}" % aliases, {}, budget)
+        try:
+            data, _ = dump.gql(token, "query{rateLimit{cost remaining limit} %s}" % aliases, {}, budget)
+        except (RuntimeError, OSError, ValueError):
+            continue  # these authors stay unknown this run; the answers already held are kept
         for i, (repo, login) in enumerate(batch):
-            out.setdefault(repo, {})[login] = {"merged": data[f"a{i}"]["issueCount"] > 0, "at": stamp}
+            count = (data.get(f"a{i}") or {}).get("issueCount")
+            if isinstance(count, int):
+                out.setdefault(repo, {})[login] = {"merged": count > 0, "at": stamp}
     return out
 
 
@@ -89,21 +94,34 @@ COMPARE_PAGES = 6  # 100 commits each
 
 
 def release_pairs(raw, since):
-    """(previous tag, release) for each versioned release published since `since`, oldest first."""
+    """(tag to measure from, release) for each versioned release published since `since`, oldest first.
+
+    The tag to measure from is the newest earlier release on the same `major.minor` line, so a hotfix on an
+    older line does not come between two releases of a newer one. With none on the line it is the release before.
+    """
     rels = sorted((n for n in raw["meta"]["releases"]["nodes"]
                    if not n["isDraft"] and n.get("publishedAt") and VERSION_TAG.search(n["tagName"])),
                   key=lambda n: n["publishedAt"])
-    return [(rels[i - 1]["tagName"] if i else None, rel) for i, rel in enumerate(rels) if rel["publishedAt"] >= since]
+    pairs = []
+    for i, rel in enumerate(rels):
+        if rel["publishedAt"] < since:
+            continue
+        line = VERSION_TAG.search(rel["tagName"]).group(0)
+        same = [r["tagName"] for r in rels[:i] if VERSION_TAG.search(r["tagName"]).group(0) == line]
+        pairs.append((same[-1] if same else rels[i - 1]["tagName"] if i else None, rel))
+    return pairs
 
 
 def subject_refs(messages):
-    """PR numbers that commit subjects end in, as squash merges and cherry-picks write them. Reverts are left out."""
+    """PR numbers in `(#n)` on commit subjects, as squash merges, cherry-picks and backports write them.
+
+    A revert's subject names the PR it undoes, so reverts are left out whole.
+    """
     found = set()
     for message in messages:
         subject = message.split("\n")[0]
-        match = re.search(r"\(#([0-9]+)\)\s*$", subject)
-        if match and not re.match(r"\s*revert\b", subject, re.I):
-            found.add(int(match.group(1)))
+        if not re.match(r"\s*revert\b", subject, re.I):
+            found.update(int(n) for n in re.findall(r"\(#([0-9]+)\)", subject))
     return found
 
 
@@ -126,16 +144,20 @@ def _commits_between(token, repo, before, tag, allowance):
 
 def scan_releases(token, repo, raw, since, prev, allowance):
     """One row per release published since `since`: the commits and PR numbers it added over the release before."""
-    carried = {row["key"]: row for row in prev or []}
+    carried = {row["key"]: row for row in prev or [] if not row.get("failed")}
     rows = []
     for before, rel in release_pairs(raw, since):
-        key = f"{before}...{rel['tagName']}"
+        key = f"{before}...{rel['tagName']}@{rel['publishedAt']}"  # a re-cut release is a new key
         if key in carried:
             row = {k: carried[key][k] for k in ("shas", "prs", "partial")}
         elif before is None:
             row = {"shas": [], "prs": [], "partial": True}  # nothing older to measure from
         else:
-            row = _commits_between(token, repo, before, rel["tagName"], allowance)
+            try:
+                row = _commits_between(token, repo, before, rel["tagName"], allowance)
+            except (RuntimeError, KeyError, TypeError, ValueError, OSError):
+                # unread this run: unknown for now, asked again next run, and the other rows are kept
+                row = {"shas": [], "prs": [], "partial": True, "failed": True}
         rows.append({"key": key, "tag": rel["tagName"], "at": rel["publishedAt"], "pre": rel["isPrerelease"], **row})
     return rows
 
@@ -244,13 +266,19 @@ def _client_row(token, client, raws, releases, line_sha, proto_tags):
     row["tag"] = release_tag(row["version"], raws[client["repo"]])
     if not row["tag"]:
         return row
-    try:
-        if client["min"]:
+    failures = (pins.PinFormatError, KeyError, TypeError, ValueError, OSError)
+    if client["min"]:
+        try:
             path, pattern = client["min"]
             row["minFirmware"] = declared_minimum(_text(token, client["repo"], path, row["tag"]), pattern)
+        except failures:
+            pass  # unknown; the pin is still worth reading
+    try:
         row["pin"] = _client_pin(token, client, row["tag"], proto_tags)
-        row["missing"] = dump.rest(token, f"/repos/{ORG}/protobufs/compare/{row['pin']}...{line_sha}")["ahead_by"]
-    except (pins.PinFormatError, KeyError, TypeError, ValueError, OSError):
+        quote = urllib.parse.quote
+        row["missing"] = dump.rest(
+            token, f"/repos/{ORG}/protobufs/compare/{quote(row['pin'], safe='')}...{line_sha}")["ahead_by"]
+    except failures:
         pass  # what was read stays; the rest is unknown
     return row
 

@@ -187,6 +187,8 @@ def merger_replied(pr, mergers):
 
 def first_time(pr, who, merged, looked, mergers):
     """`no`, `waiting` or `answered` for an author's first PR to the repo; None when that cannot be told."""
+    if who == UNKNOWN:
+        return None
     if who != "outsider":
         return "no"
     first = reach.first_time_from_dump(pr, merged)
@@ -316,8 +318,8 @@ def release_of(pr, rows, channel):
     if rows is None:
         return UNKNOWN
     found = reach.first_release(pr["number"], (pr.get("mergeCommit") or {}).get("oid"), pr["mergedAt"], rows)
-    if not isinstance(found, dict):
-        return found
+    if not isinstance(found, dict) or safe_tag(found["tag"]) == UNKNOWN:
+        return found if found is None else UNKNOWN
     return {"tag": safe_tag(found["tag"]), "by": found["by"],
             "ch": channel(found["tag"]) or ("prerelease" if found["pre"] else "release")}
 
@@ -465,16 +467,20 @@ def readiness(flow):
     data = flow.get("readiness")
     if not data:
         return None
+    def shaped(text, shape):
+        return text if isinstance(text, str) and re.fullmatch(shape, text) else None
     def version(text):
-        return text if isinstance(text, str) and re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._+-]{0,39}", text) else None
+        return text and safe_tag(text)
     proto = data["protobufs"]
     return {"line": safe_branch(data["line"]), "tag": safe_tag(data["tag"]), "channel": data["channel"],
             "protobufs": {"commit": proto["commit"], "tag": safe_tag(proto["tag"]) if proto["tag"] else None,
                           "ahead": proto["ahead"]},
             "clients": [{"repo": c["repo"], "source": c["source"], "version": version(c["version"]),
-                         "tag": safe_tag(c["tag"]) if c["tag"] else None, "pin": version(c["pin"]),
+                         "tag": safe_tag(c["tag"]) if c["tag"] else None,
+                         "pin": shaped(c["pin"], r"[0-9a-f]{7,40}") or version(c["pin"]),
                          "missing": c["missing"], "holds": None if c["missing"] is None else c["missing"] == 0,
-                         "minFirmware": version(c["minFirmware"]), "minDeclared": bool(c["minDeclared"])}
+                         "minFirmware": shaped(c["minFirmware"], r"[0-9]+(\.[0-9]+){1,3}"),
+                         "minDeclared": bool(c["minDeclared"])}
                         for c in data["clients"]]}
 
 

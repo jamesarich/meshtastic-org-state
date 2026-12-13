@@ -59,6 +59,43 @@ class Filters(unittest.TestCase):
         prs = [{"mv": "maintainer"}, {"mv": "reviewer"}, {"mv": "maintainer"}]
         self.assertEqual(orgstate.by_move(prs), "reviewer 1, maintainer 2")
 
+    def run_against_a_built_snapshot(self, argv):
+        import contextlib
+        import io
+        import json
+        import sys
+        sys.path.insert(0, str(ROOT / "tests"))
+        import helpers
+        import crunch
+        client = {"repo": "web", "source": "GitHub release", "version": "v2.8.2", "tag": "v2.8.2", "pin": "v2.8.1",
+                  "missing": 87, "minFirmware": None, "minDeclared": False}
+        flow_doc = {"readiness": {"line": "2.8", "tag": "v2.8.3.abcdef1", "channel": "alpha",
+                                  "protobufs": {"commit": "f" * 40, "tag": "v2.8.3", "ahead": 12}, "clients": [client]},
+                    "released": {"x": [{"key": "k", "tag": "v2.0.0", "at": "2026-11-25T00:00:00Z", "pre": False,
+                                        "shas": ["c" * 40], "prs": [], "partial": False}]}}
+        closed = [helpers.merged(7, helpers.OUTSIDER, helpers.MAINTAINER, "2026-11-20T00:00:00Z")]
+        now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+        files = crunch.build({"x": helpers.raw("x", closed=closed)}, {"edges": [], "errors": []}, {},
+                             helpers.allow("x"), now, "g", flow=flow_doc)
+        real = (orgstate.fetch, )
+        orgstate.fetch = lambda path: files[path]
+        self.addCleanup(setattr, orgstate, "fetch", real[0])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = orgstate.main(argv)
+        return code, out.getvalue()
+
+    def test_merged_prints_where_merges_landed_and_the_release_of_each(self):
+        code, out = self.run_against_a_built_snapshot(["merged", "x"])
+        self.assertEqual(code, 0)
+        self.assertIn("x: 1 merged in 30 days; merges landed on: main 1", out)
+        self.assertIn("#7 merged 2026-11-20 into main: first in v2.0.0 (release)", out)
+
+    def test_line_prints_what_each_client_lacks(self):
+        import json
+        code, out = self.run_against_a_built_snapshot(["line"])
+        self.assertEqual((code, json.loads(out)["clients"][0]["missing"]), (0, 87))
+
     def test_a_merged_pr_reads_as_shipped_unshipped_or_unknown_and_never_blurs_them(self):
         shipped = orgstate.release_words({"tag": "v2.8.3", "ch": "alpha", "by": "sha"})
         backport = orgstate.release_words({"tag": "v2.8.3", "ch": "alpha", "by": "ref"})
