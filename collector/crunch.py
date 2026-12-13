@@ -13,7 +13,7 @@ SCHEMA_VERSION = 1
 PUBLISH_DAYS = 30
 MERGER_DAYS = 90
 BUDGETS = {"STATE.md": 6000, "llms.txt": 2000, "state/index.json": 40000,
-           "state/queues.json": 30000, "repo": 100000}
+           "state/queues.json": 30000, "state/history.json": 600000, "repo": 100000}
 COUNT_KEYS = ("prs", "issues", "drafts", "landNow", "landUnknown", "awaitingCi", "forkNoCi", "outsiderPrs")
 QUEUE_KEYS = ("landNow", "landUnknown", "awaitingCi", "forkNoCi")
 ISO = "%Y-%m-%dT%H:%M:%SZ"
@@ -251,21 +251,18 @@ def encode(doc):
 
 
 def fit_repo(name, doc, budget):
-    """Files for one repo within `budget` bytes each: drop free text first, then split. Nothing is dropped."""
+    """Files for one repo within `budget` bytes each. Over budget it splits; nothing is dropped."""
     path = f"state/repos/{name}.json"
     if len(encode(doc)) <= budget:
         return {path: doc}
     lists = ("prs", "issues", "merged", "closed")
-    slim = dict(doc, degraded=["untrusted"],
-                **{k: [{f: v for f, v in item.items() if f != "untrusted"} for item in doc[k]] for k in lists})
-    if len(encode(slim)) <= budget:
-        return {path: slim}
-    head = {k: v for k, v in slim.items() if k not in lists}
+    head = {k: v for k, v in doc.items() if k not in lists}
     chunks, current = [], {k: [] for k in lists}
     for key in lists:
-        for item in slim[key]:
+        for item in doc[key]:
             current[key].append(item)
-            if len(encode(dict(head, parts=["x" * 80] * 40, **current))) > budget:
+            if len(encode(dict(head, part=99, parts=["x" * 80] * 40, **current))) > budget and \
+                    sum(len(v) for v in current.values()) > 1:
                 current[key].pop()
                 chunks.append(current)
                 current = {k: [] for k in lists}
@@ -273,6 +270,15 @@ def fit_repo(name, doc, budget):
     chunks.append(current)
     paths = [path] + [f"state/repos/{name}.{i}.json" for i in range(2, len(chunks) + 1)]
     return {p: dict(head, part=i + 1, parts=paths, **chunk) for i, (p, chunk) in enumerate(zip(paths, chunks))}
+
+
+def history_rows(prev_rows, index, limit=3000):
+    """One row per generation: the totals the success test reads, and the two firmware counts it names."""
+    fw = index["repos"].get("firmware", {}).get("counts", {})
+    row = {"generation": index["generation"], "at": index["generatedAt"], **index["totals"],
+           "firmwareAwaitingCi": fw.get("awaitingCi"), "firmwareLandNow": fw.get("landNow")}
+    rows = [r for r in prev_rows if r.get("generation") != row["generation"]] + [row]
+    return rows[-limit:]
 
 
 def build_repo(name, raw, mergers, now, since, listed=()):
@@ -338,7 +344,7 @@ def state_md(index, queues, prev):
     repos = index["repos"]
     lines = ["# Meshtastic org state", "",
              f"Generated {index['generatedAt']}, generation {index['generation']}, "
-             f"{len(repos)} public repos. Older than 12 hours is stale. Detail: state/index.json.", "",
+             f"{len(repos)} public repos. Rebuilt hourly; older than 3 hours is stale. Detail: state/index.json.", "",
              "## Releases", ""]
     for name, entry in repos.items():
         rel = entry["release"]
@@ -399,6 +405,7 @@ Before pushing to a pull request, check that pull request live; this is as old a
 
 - STATE.md: one-page digest. Releases, pins, queue counts, one line per repo.
 - state/index.json: per repo working rules, default-branch CI, latest releases, counts, outsider wait; pins; channels; file paths.
+- state/history.json: one row of totals per generation.
 - state/queues.json: land-now candidates, land-now unknown, fork PRs awaiting CI approval, fork PRs with no CI.
 - state/repos/<repo>.json: open PRs and issues, PRs merged and closed in {days} days. May be split; see `parts`.
 
@@ -410,7 +417,7 @@ partial fields that are lower bounds, untrusted.paths top-level directories touc
 """
 
 
-def build(raws, pins, releases, allow, now, generation, prev=None):
+def build(raws, pins, releases, allow, now, generation, prev=None, prev_history=()):
     """Every published file as {path: text}."""
     org = allow["org"]
     mergers = find_mergers(raws, (now - dt.timedelta(days=MERGER_DAYS)).strftime(ISO))
@@ -426,8 +433,7 @@ def build(raws, pins, releases, allow, now, generation, prev=None):
         parts = fit_repo(name, dict(doc, **stamp), BUDGETS["repo"])
         for path, part in parts.items():
             files[path] = encode(part)
-        first = next(iter(parts.values()))
-        repos[name] = dict(summary, files=list(parts), degraded=first.get("degraded", []),
+        repos[name] = dict(summary, files=list(parts),
                            release=release_summary(releases.get("github", {}).get(name)))
     queues = build_queues(docs, now)
     index = dict(stamp, org=org, insiders=len(mergers), repos=repos, pins=pin_rows(pins),
@@ -436,6 +442,7 @@ def build(raws, pins, releases, allow, now, generation, prev=None):
                  totals={k: sum(r["counts"][k] for r in repos.values()) for k in COUNT_KEYS})
     files["state/index.json"] = encode(index)
     files["state/queues.json"] = encode(dict(stamp, **queues))
+    files["state/history.json"] = encode(dict(stamp, rows=history_rows(list(prev_history), index)))
     files["STATE.md"] = state_md(index, queues, prev)
     files["llms.txt"] = LLMS.format(version=SCHEMA_VERSION, days=PUBLISH_DAYS)
     return files
@@ -445,6 +452,7 @@ def main():
     raw_dir = pathlib.Path(os.environ.get("RAW_DIR", "raw"))
     out = pathlib.Path(os.environ.get("OUT_DIR", "out"))
     prev_path = pathlib.Path(os.environ.get("PREV_DIR", "prev")) / "state" / "index.json"
+    hist_path = prev_path.with_name("history.json")
     allow = json.loads((HERE / "allowlist.json").read_text())
     report = json.loads((raw_dir / "_report.json").read_text())
     raws = {}
@@ -455,7 +463,8 @@ def main():
     files = build(raws, json.loads((raw_dir / "_pins.json").read_text()),
                   json.loads((raw_dir / "_releases.json").read_text()), allow,
                   ts(report["generatedAt"]), os.environ.get("GENERATION", "local"),
-                  json.loads(prev_path.read_text()) if prev_path.exists() else None)
+                  json.loads(prev_path.read_text()) if prev_path.exists() else None,
+                  json.loads(hist_path.read_text())["rows"] if hist_path.exists() else ())
     for path, text in files.items():
         target = out / path
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -295,9 +295,6 @@
     }
    }
   },
-  "degraded": {
-   "type": "array"
-  },
   "parts": {
    "type": "array",
    "items": {

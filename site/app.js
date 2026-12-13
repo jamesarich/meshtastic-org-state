@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var ORG = "https://github.com/meshtastic/";
-  var STALE_HOURS = 12;
+  var STALE_HOURS = 3;
   var platforms = {};
 
   function el(tag, cls, text) {

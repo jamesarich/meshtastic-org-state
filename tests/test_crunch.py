@@ -209,14 +209,10 @@ class BudgetSplit(unittest.TestCase):
         self.assertEqual(list(parts), ["state/repos/x.json"])
         self.assertIn("untrusted", parts["state/repos/x.json"]["prs"][0])
 
-    def test_free_text_goes_first_and_the_file_says_so(self):
-        doc = self.doc()
-        full, slim = len(crunch.encode(doc)), len(crunch.encode(dict(doc, prs=[
-            {k: v for k, v in p.items() if k != "untrusted"} for p in doc["prs"]])))
-        parts = crunch.fit_repo("x", doc, (full + slim) // 2)
-        only = parts["state/repos/x.json"]
-        self.assertEqual((len(parts), only["degraded"]), (1, ["untrusted"]))
-        self.assertEqual(self.numbers(parts), self.numbers({"a": doc}))
+    def test_a_split_keeps_titles_and_touched_paths(self):
+        parts = crunch.fit_repo("x", self.doc(), 6000)
+        prs = [p for part in parts.values() for p in part["prs"]]
+        self.assertTrue(all(p["untrusted"]["paths"] == [".", "src"] and p["untrusted"]["title"] for p in prs))
 
     def test_a_split_keeps_every_item_and_every_part_fits(self):
         doc = self.doc()
@@ -225,6 +221,25 @@ class BudgetSplit(unittest.TestCase):
         self.assertEqual(self.numbers(parts), self.numbers({"a": doc}))
         self.assertTrue(all(len(crunch.encode(p)) <= 6000 for p in parts.values()))
         self.assertEqual(parts["state/repos/x.json"]["parts"], list(parts))
+
+
+
+class History(unittest.TestCase):
+    INDEX = {"generation": "g2", "generatedAt": "2026-12-13T21:00:00Z", "totals": {"prs": 5, "landNow": 1},
+             "repos": {"firmware": {"counts": {"awaitingCi": 63, "landNow": 2}}}}
+
+    def test_a_generation_adds_one_row_after_the_earlier_ones(self):
+        rows = crunch.history_rows([{"generation": "g1", "prs": 4}], self.INDEX)
+        self.assertEqual([r["generation"] for r in rows], ["g1", "g2"])
+        self.assertEqual((rows[1]["prs"], rows[1]["firmwareAwaitingCi"], rows[1]["firmwareLandNow"]), (5, 63, 2))
+
+    def test_a_rerun_of_the_same_generation_replaces_its_row(self):
+        rows = crunch.history_rows([{"generation": "g2", "prs": 99}], self.INDEX)
+        self.assertEqual([(r["generation"], r["prs"]) for r in rows], [("g2", 5)])
+
+    def test_the_oldest_rows_fall_off_past_the_limit(self):
+        rows = crunch.history_rows([{"generation": f"o{i}"} for i in range(5)], self.INDEX, limit=3)
+        self.assertEqual([r["generation"] for r in rows], ["o3", "o4", "g2"])
 
 
 if __name__ == "__main__":

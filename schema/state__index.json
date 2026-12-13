@@ -39,7 +39,6 @@
      "counts",
      "outsiderWait",
      "files",
-     "degraded",
      "release"
     ],
     "properties": {
@@ -157,9 +156,6 @@
       "items": {
        "type": "string"
       }
-     },
-     "degraded": {
-      "type": "array"
      },
      "release": {
       "type": "object",

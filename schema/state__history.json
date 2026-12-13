@@ -1,0 +1,38 @@
+{
+ "type": "object",
+ "required": [
+  "generation",
+  "generatedAt",
+  "schemaVersion",
+  "rows"
+ ],
+ "properties": {
+  "rows": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "generation",
+     "at",
+     "prs",
+     "issues",
+     "landNow",
+     "awaitingCi",
+     "firmwareAwaitingCi",
+     "firmwareLandNow"
+    ],
+    "properties": {
+     "generation": {
+      "type": "string"
+     },
+     "at": {
+      "type": "string"
+     },
+     "prs": {
+      "type": "integer"
+     }
+    }
+   }
+  }
+ }
+}

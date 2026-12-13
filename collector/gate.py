@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE))
 
 import crunch  # noqa: E402
 
-FIXED_FILES = ("STATE.md", "llms.txt", "state/index.json", "state/queues.json")
+FIXED_FILES = ("STATE.md", "llms.txt", "state/index.json", "state/queues.json", "state/history.json")
 DRIFT = 2  # items opened or closed while the dump was paging
 TYPES = {"object": dict, "array": list, "string": str, "integer": int, "boolean": bool, "null": type(None)}
 

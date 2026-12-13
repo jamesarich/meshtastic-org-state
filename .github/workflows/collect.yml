@@ -45,7 +45,7 @@ jobs:
           mkdir -p prev
           if git ls-remote --exit-code --heads origin data >/dev/null; then
             git fetch -q --depth=1 origin data
-            git archive FETCH_HEAD state/index.json | tar -x -C prev
+            git archive FETCH_HEAD state/ | tar -x -C prev
           elif [ $? -ne 2 ]; then
             echo "could not reach origin to look for the data branch" >&2
             exit 1
