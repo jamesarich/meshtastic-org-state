@@ -181,11 +181,11 @@
   function health(index, h, trends) {
     var root = document.getElementById("view-health"), t = h.totals, m = t.staleByMove;
     add(root, add(el("div", "tiles"),
-      tile("No review yet", t.needsReview, "open PRs no person but the author has reviewed"),
+      tile("No review yet", t.needsReview, "open PRs from people, reviewed by no person but the author" + (t.reviewUnknown ? " · " + t.reviewUnknown + " unknown" : "")),
       tile("Quiet over " + h.limits.pr + " days", t.stale, "author " + m.author + " · reviewer " + m.reviewer + " · merger " + m.merger + " · maintainer " + m.maintainer),
-      tile("Untriaged reports", t.untriaged, "since each repo's last release"),
-      tile("Close candidates", t.closeCandidates, "open issues a merged PR says it closes"),
-      tile("CI runs queued", unknown(t.ciQueued), unknown(t.ciRunning) + " running, busiest repos")));
+      tile("Untriaged reports", t.untriaged, "since each repo's last release" + (t.untriagedUnknown ? " · " + t.untriagedUnknown + " unknown" : "")),
+      tile("Close candidates", t.closeCandidates, "open issues closed by a PR merged to the default branch · " + t.closeOnOtherBranch + " more on other branches"),
+      tile("CI runs queued", unknown(t.ciQueued), unknown(t.ciRunning) + " running, in the " + unknown(t.ciQueueRepos) + " busiest repos")));
     var names = Object.keys(h.repos);
     function by(f) { return names.slice().sort(function (a, b) { return f(h.repos[b]) - f(h.repos[a]) || (a < b ? -1 : 1); }); }
     function total(s) { return s.author + s.reviewer + s.merger + s.maintainer; }
@@ -200,7 +200,7 @@
       .map(function (n) { return { name: n, value: h.repos[n].needsReview, detail: h.repos[n].reviewUnknown ? h.repos[n].reviewUnknown + " unknown" : "" }; });
     add(root, add(el("div", "cols"),
       panel("No review from a person yet (" + t.needsReview + ")",
-        "Open, not a draft, and reviewed by nobody but bots and the author. Anyone can pick one up. Repos with 3 or more.",
+        "Open, not a draft, not opened by a bot, and reviewed by nobody but bots and the author. A comment outside a review does not count. Repos with 3 or more.",
         needs.length ? bars(needs, "PRs") : el("p", "muted", "None.")),
       panel("Quiet the longest", null,
         table([{ t: "Pull request" }, { t: "Quiet days", num: 1 }, { t: "Waits on" }],
@@ -222,11 +222,11 @@
         table([{ t: "Repo" }, { t: "Default branch" }, { t: "Failing", num: 1 }, { t: "Running", num: 1 }, { t: "Awaiting approval", num: 1 }, { t: "Runs queued", num: 1 }, { t: "Runs running", num: 1 }], ci)));
     add(root, add(el("div", "cols"),
       panel("Untriaged reports (" + t.untriaged + ")",
-        "Opened since the repo's last release, not a feature request, with no assignee, milestone, added label or reply from someone with merge rights.",
+        "Opened since the repo's last full release (at least 14 and at most 90 days back), not by a maintainer or bot, not a feature request, with no assignee, milestone, added label or reply from someone with merge rights.",
         h.untriaged.length ? table([{ t: "Issue" }, { t: "Age in days", num: 1 }], h.untriaged.slice(0, 25).map(function (r) { return [issueLink(r.repo, r.n), r.age]; })) : el("p", "muted", "None.")),
-      panel("Close candidates (" + t.closeCandidates + ")",
+      panel("Close candidates (" + h.closeCandidates.length + ")",
         "Open issues that a merged pull request says it closes. GitHub closes them itself only on a merge to the default branch, so a merge into a feature branch may not have shipped the fix. A person decides.",
-        h.closeCandidates.length ? table([{ t: "Issue" }, { t: "Merged pull request" }, { t: "Into branch", mono: 1 }, { t: "Merged" }], h.closeCandidates.map(function (r) { return [issueLink(r.repo, r.n), link(r.by, r.pr), r.base, r.merged]; })) : el("p", "muted", "None."))));
+        h.closeCandidates.length ? table([{ t: "Issue" }, { t: "Merged pull request" }, { t: "Into branch", mono: 1 }, { t: "Default branch" }, { t: "Merged" }], h.closeCandidates.map(function (r) { return [issueLink(r.repo, r.n), link(r.by, r.pr), r.base, r.default ? "yes" : "no", r.merged]; })) : el("p", "muted", "None."))));
     var days = trends.rows.slice(-14).reverse().map(function (r) { return [r.day, r.org.needsReview, r.org.stale, r.org.untriaged, r.org.closeCandidates]; });
     add(root, panel("Day by day", "One row a day, the last 14. state/trends.json holds 90 days with per-repo outsider wait.",
       table([{ t: "Day" }, { t: "No review yet", num: 1 }, { t: "Quiet PRs", num: 1 }, { t: "Untriaged", num: 1 }, { t: "Close candidates", num: 1 }], days)));

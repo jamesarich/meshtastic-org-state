@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T21:42:32Z, generation 49167719294.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. Detail: state/index.json.
+Generated 2026-12-13T21:49:31Z, generation 49168445932.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -39,11 +39,11 @@ Generated 2026-12-13T21:42:32Z, generation 49167719294.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs no person but the author has reviewed: 355
-- PRs quiet for more than 30 days: 180, waiting on: author 92, reviewer 85, merger 2, maintainer 1
-- reports since each repo's last release that no maintainer has touched: 44
-- open issues a merged PR says it closes: 1
-- workflow runs queued 6, running 2; default branch failing in 3 repos: esp32_https_server, firmware, python
+- open PRs from people that no person but the author has reviewed: 285 (0 more unknown)
+- PRs quiet for more than 30 days: 188, waiting on: author 96, reviewer 89, merger 2, maintainer 1
+- reports since each repo's last release that no maintainer has touched: 41 (0 more unknown)
+- open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
+- workflow runs in the 12 busiest repos: queued 3, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -57,7 +57,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - network-management-client: 5, 45, 4 (404d), none
 - web: 9, 39, 2 (60d), success
 - web-flasher: 7, 40, 0, success
-- Meshtastic-Android: 5, 29, 2 (18d), pending
+- Meshtastic-Android: 5, 29, 2 (18d), success
 - home-assistant: 3, 31, 3 (292d), success
 - design: 4, 29, 1 (138d), none
 - meshtastic: 18, 13, 6 (30d), success
@@ -119,6 +119,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49166419619.1
+## Since generation 49167719294.1
 
 - open PRs: no change

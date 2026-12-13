@@ -14,8 +14,8 @@ Before pushing to a pull request, check that pull request live; this is as old a
   per platform, and the firmware release line (PRs merged to the default branch but not on the release branch).
 - state/history.json: one row of totals per generation for 48 hours, then one a day.
 - state/health.json: per repo and org-wide: open PRs with no review from a person other than the author,
-  PRs quiet past the limit by whose move it is, untriaged reports since the last release, open issues a
-  merged PR says it closes, CI state, outsider wait. Lists hold the 40 oldest rows; totals count all.
+  PRs quiet past the limit by whose move it is, untriaged reports since the last release (held between 14
+  and 90 days back), open issues a merged PR says it closes, CI state, outsider wait. Lists hold the 40 oldest rows; totals count all.
 - state/trends.json: one row a day of the health totals and per-repo outsider wait.
 - state/queues.json: land-now candidates, land-now unknown, fork PRs awaiting CI approval, fork PRs with no CI.
 - state/repos/<repo>.json: open PRs and issues, PRs merged and closed in 30 days. May be split; see `parts`.
