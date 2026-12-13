@@ -237,9 +237,31 @@ class History(unittest.TestCase):
         rows = crunch.history_rows([{"generation": "g2", "prs": 99}], self.INDEX)
         self.assertEqual([(r["generation"], r["prs"]) for r in rows], [("g2", 5)])
 
-    def test_the_oldest_rows_fall_off_past_the_limit(self):
-        rows = crunch.history_rows([{"generation": f"o{i}"} for i in range(5)], self.INDEX, limit=3)
-        self.assertEqual([r["generation"] for r in rows], ["o3", "o4", "g2"])
+    def test_rows_older_than_two_days_thin_to_the_last_of_each_day(self):
+        prev = [{"generation": "first", "at": "2026-12-01T00:10:00Z"},
+                {"generation": "a", "at": "2026-12-05T01:00:00Z"}, {"generation": "b", "at": "2026-12-05T23:00:00Z"},
+                {"generation": "c", "at": "2026-12-06T08:00:00Z"},
+                {"generation": "d", "at": "2026-12-12T20:00:00Z"}, {"generation": "e", "at": "2026-12-12T20:15:00Z"}]
+        rows = crunch.history_rows(prev, self.INDEX)
+        self.assertEqual([r["generation"] for r in rows], ["first", "b", "c", "d", "e", "g2"])
+
+    def test_the_first_row_is_kept_however_old(self):
+        prev = [{"generation": "first", "at": "2025-01-01T00:00:00Z"}] + [
+            {"generation": f"d{i}", "at": f"2026-11-{i:02d}T12:00:00Z"} for i in range(1, 6)]
+        rows = crunch.history_rows(prev, self.INDEX, max_days=2)
+        self.assertEqual([r["generation"] for r in rows], ["first", "d4", "d5", "g2"])
+
+    def test_two_years_at_four_runs_an_hour_stay_inside_the_budget(self):
+        import datetime as dt
+        row = {"awaitingCi": 93, "drafts": 111, "firmwareAwaitingCi": 63, "firmwareLandNow": 2, "forkNoCi": 32,
+               "issues": 734, "landNow": 2, "landUnknown": 3, "outsiderPrs": 303, "prs": 532}
+        start, rows = dt.datetime(2024, 12, 1, tzinfo=dt.timezone.utc), []
+        for day in range(745):
+            for slot in (0, 95) if day < 740 else range(96):
+                at = (start + dt.timedelta(days=day, minutes=15 * slot)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                rows = crunch.history_rows(rows, dict(self.INDEX, generation=at, generatedAt=at, totals=row))
+        self.assertLess(len(json.dumps(rows, separators=(",", ":"))), crunch.BUDGETS["state/history.json"])
+        self.assertEqual(rows[0]["at"], "2024-12-01T00:00:00Z")
 
 
 if __name__ == "__main__":

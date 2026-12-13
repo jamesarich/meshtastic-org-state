@@ -320,13 +320,21 @@ def changes_doc(flow, listed):
             "platforms": alignment["platforms"], "alignment": topics, "firmwareLine": firmware_line(flow)}
 
 
-def history_rows(prev_rows, index, limit=3000):
-    """One row per generation: the totals the success test reads, and the two firmware counts it names."""
+def history_rows(prev_rows, index, recent_hours=48, max_days=730):
+    """One row per generation for 48 hours, then the last row of each day; the first row ever is kept.
+
+    The success test compares against day one, so that row never falls off.
+    """
     fw = index["repos"].get("firmware", {}).get("counts", {})
     row = {"generation": index["generation"], "at": index["generatedAt"], **index["totals"],
            "firmwareAwaitingCi": fw.get("awaitingCi"), "firmwareLandNow": fw.get("landNow")}
     rows = [r for r in prev_rows if r.get("generation") != row["generation"]] + [row]
-    return rows[-limit:]
+    edge = (ts(row["at"]) - dt.timedelta(hours=recent_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    old = [r for r in rows[1:] if str(r.get("at", "")) < edge]
+    last_of_day = {str(r.get("at", ""))[:10]: r for r in old}
+    daily = list(last_of_day.values())[-max_days:]
+    recent = [r for r in rows[1:] if str(r.get("at", "")) >= edge]
+    return rows[:1] + daily + recent if len(rows) > 1 else rows
 
 
 def build_repo(name, raw, mergers, now, since, listed=()):
@@ -392,7 +400,7 @@ def state_md(index, queues, prev):
     repos = index["repos"]
     lines = ["# Meshtastic org state", "",
              f"Generated {index['generatedAt']}, generation {index['generation']}, "
-             f"{len(repos)} public repos. Rebuilt hourly; older than 3 hours is stale. Detail: state/index.json.", "",
+             f"{len(repos)} public repos. Rebuilt every 15 minutes; older than 2 hours is stale. Detail: state/index.json.", "",
              "## Releases", ""]
     for name, entry in repos.items():
         rel = entry["release"]

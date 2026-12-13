@@ -4,7 +4,7 @@ Proof of concept, not an official Meshtastic page. A scheduled collector that
 reads the public repos of the Meshtastic GitHub org and publishes a state
 snapshot for people and for agents.
 
-Every hour a workflow dumps the API, reads pins and releases, builds the
+Every 15 minutes a workflow dumps the API, reads pins and releases, builds the
 snapshot, and publishes it to the `data` branch only if the gate passes. A
 failed run leaves the last good generation in place. A repo with no visible
 change since the last run is carried forward and re-read at least every six
