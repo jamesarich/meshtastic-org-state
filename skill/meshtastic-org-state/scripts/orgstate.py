@@ -82,6 +82,16 @@ def by_move(prs):
     return ", ".join(f"{move} {counts[move]}" for move in ("author", "reviewer", "merger", "maintainer") if move in counts)
 
 
+def release_words(rel):
+    """Where a merged PR has reached, in words. `unknown` is not `no`."""
+    if rel is None:
+        return "in no release yet"
+    if rel == "unknown":
+        return "release unknown"
+    how = "its merge commit" if rel["by"] == "sha" else "a commit that names it, so check for a partial backport"
+    return f"first in {rel['tag']} ({rel['ch']}), matched by {how}"
+
+
 def pr_line(pr, titles):
     line = (f"#{pr['n']} who={pr['who']} move={pr['mv']} quiet={pr['q']}d review={pr['rv']} ci={pr['ci']} "
             f"merge={pr['ms']} land={pr['land']} draft={str(pr['draft']).lower()} base={pr['base']}")
@@ -105,7 +115,11 @@ def main(argv=None):
     p.add_argument("number", type=int)
     p = sub.add_parser("queue", help="a queue from queues.json or health.json")
     p.add_argument("name", choices=["landNow", "landUnknown", "awaitingCi", "forkNoCi",
-                                    "needsReview", "stale", "untriaged", "closeCandidates"])
+                                    "needsReview", "stale", "untriaged", "firstTime", "closeCandidates"])
+    p = sub.add_parser("merged", help="PRs merged in 30 days with the first release that holds each, and where merges land")
+    p.add_argument("name")
+    p.add_argument("number", type=int, nargs="?")
+    sub.add_parser("line", help="what each client's production release holds of the firmware line's protobufs")
     p = sub.add_parser("proto", help="next free number, open claims and collisions for a message or enum")
     p.add_argument("scope", help="e.g. PortNum, HardwareModel, Config.LoRaConfig")
     p = sub.add_parser("health", help="health totals, or one repo's health")
@@ -137,6 +151,20 @@ def main(argv=None):
             if not found:
                 raise SystemExit(f"{args.name}#{args.number} is not an open PR in the snapshot (read at {doc['readAt']})")
             print(json.dumps(dict(found[0], readAt=doc["readAt"]), indent=1))
+        elif args.cmd == "merged":
+            doc = repo_doc(index, args.name)
+            rows = [m for m in doc["merged"] if args.number in (None, m["n"])]
+            if args.number and not rows:
+                raise SystemExit(f"{args.name}#{args.number} was not merged in the last 30 days, as far as the snapshot holds")
+            targets = ", ".join(f"{t['base']} {t['n']}" for t in doc["mergeTargets"])
+            print(f"{args.name}: {len(doc['merged'])} merged in 30 days; merges landed on: {targets or 'nothing'}")
+            for m in rows:
+                print(f"#{m['n']} merged {m['at']} into {m['base']}: {release_words(m['rel'])}")
+        elif args.cmd == "line":
+            ready = load("state/changes.json")["readiness"]
+            if not ready:
+                raise Unusable("line readiness was unreadable this run")
+            print(json.dumps(ready, indent=1))
         elif args.cmd == "queue":
             source = "state/queues.json" if args.name in ("landNow", "landUnknown", "awaitingCi", "forkNoCi") \
                 else "state/health.json"

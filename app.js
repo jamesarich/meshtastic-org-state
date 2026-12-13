@@ -227,6 +227,10 @@
       panel("Close candidates (" + h.closeCandidates.length + ")",
         "Open issues that a merged pull request says it closes. GitHub closes them itself only on a merge to the default branch, so a merge into a feature branch may not have shipped the fix. A person decides.",
         h.closeCandidates.length ? table([{ t: "Issue" }, { t: "Merged pull request" }, { t: "Into branch", mono: 1 }, { t: "Default branch" }, { t: "Merged" }], h.closeCandidates.map(function (r) { return [issueLink(r.repo, r.n), link(r.by, r.pr), r.base, r.default ? "yes" : "no", r.merged]; })) : el("p", "muted", "None."))));
+    add(root, panel("First pull requests with no maintainer reply (" + t.firstTimeWaiting + ")",
+      "An author's first pull request to the repo, by the first-contribution label or by having no merged pull request there, that nobody with merge rights has commented on or reviewed. Drafts are left out."
+      + (t.firstTimeUnknown ? " " + t.firstTimeUnknown + " more could not be told." : ""),
+      h.firstTime.length ? table([{ t: "Pull request" }, { t: "Age in days", num: 1 }], h.firstTime.slice(0, 20).map(function (r) { return [link(r.repo, r.n), r.age]; })) : el("p", "muted", "None.")));
     var days = trends.rows.slice(-14).reverse().map(function (r) { return [r.day, r.org.needsReview, r.org.stale, r.org.untriaged, r.org.closeCandidates]; });
     add(root, panel("Day by day", "One row a day, the last 14. state/trends.json holds 90 days with per-repo outsider wait.",
       table([{ t: "Day" }, { t: "No review yet", num: 1 }, { t: "Quiet PRs", num: 1 }, { t: "Untriaged", num: 1 }, { t: "Close candidates", num: 1 }], days)));
@@ -256,6 +260,19 @@
         prLinks("firmware", line.developOnly.slice().reverse(), 60)));
     } else {
       add(root, panel("Firmware release line", "Could not be read on this run."));
+    }
+
+    var ready = changes.readiness;
+    if (ready) {
+      add(root, panel("Production clients against firmware " + ready.tag + (ready.channel ? " (" + ready.channel + ")" : ""),
+        "For each client's production release: the protobufs it was built on, and how many protobufs commits the firmware release has that it lacks. Zero means it holds everything this firmware can send. The minimum firmware is what the client declares, where the collector knows of a declaration.",
+        table([{ t: "Client" }, { t: "Production release", mono: 1 }, { t: "From" }, { t: "Protobufs", mono: 1 }, { t: "Commits short", num: 1 }, { t: "Minimum firmware", mono: 1 }],
+          ready.clients.map(function (c) {
+            return [repoName(c.repo), c.version, c.source, c.pin ? String(c.pin).slice(0, 12) : null,
+              c.missing === null ? "unknown" : c.missing, c.minDeclared ? (c.minFirmware || "unknown") : "none known"];
+          }))));
+    } else {
+      add(root, panel("Production clients against the firmware line", "Could not be read on this run."));
     }
 
     var clash = proto.collisions.map(function (c) { return [c.scope, c.n, prLinks("protobufs", c.prs, 8)]; });
