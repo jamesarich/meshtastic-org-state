@@ -67,11 +67,19 @@ def repo_doc(index, name):
 def matches(item, filters):
     for clause in filters:
         key, _, want = clause.partition("=")
-        have = item.get(key)
+        negate = key.endswith("!")
+        have = item.get(key.rstrip("!"))
         text = "null" if have is None else str(have).lower() if isinstance(have, bool) else str(have)
-        if text != want:
+        if (text == want) == negate:
             return False
     return True
+
+
+def by_move(prs):
+    counts = {}
+    for pr in prs:
+        counts[pr["mv"]] = counts.get(pr["mv"], 0) + 1
+    return ", ".join(f"{move} {counts[move]}" for move in ("author", "reviewer", "merger", "maintainer") if move in counts)
 
 
 def pr_line(pr, titles):
@@ -89,7 +97,8 @@ def main(argv=None):
     p = sub.add_parser("prs", help="one line per open PR of a repo")
     p.add_argument("name")
     p.add_argument("--where", action="append", default=[], metavar="FIELD=VALUE",
-                   help="keep PRs whose field equals the value, e.g. mv=reviewer, who=outsider, land=candidate, hr=false")
+                   help="keep PRs whose field equals the value (FIELD!=VALUE for differs), e.g. mv!=author, who=outsider, "
+                        "draft=false, land=candidate, hr=false")
     p.add_argument("--titles", action="store_true", help="append each title, marked untrusted")
     p = sub.add_parser("pr", help="one open PR as JSON")
     p.add_argument("name")
@@ -119,6 +128,7 @@ def main(argv=None):
             doc = repo_doc(index, args.name)
             rows = [pr for pr in doc["prs"] if matches(pr, args.where)]
             print(f"{args.name}: {len(rows)} of {len(doc['prs'])} open PRs, repo read at {doc['readAt']}")
+            print(f"waiting on: {by_move(rows) or 'nobody'}")
             for pr in rows:
                 print(pr_line(pr, args.titles))
         elif args.cmd == "pr":

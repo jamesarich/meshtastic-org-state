@@ -16,7 +16,7 @@ Base URL: `https://jamesarich.github.io/meshtastic-org-state` (a proof of concep
 
 ```bash
 python3 scripts/orgstate.py digest                      # the one-page summary; read this first
-python3 scripts/orgstate.py prs firmware --where mv=reviewer --where who=outsider
+python3 scripts/orgstate.py prs firmware --where who=outsider --where draft=false --where 'mv!=author'
 python3 scripts/orgstate.py pr firmware 12374           # one open PR
 python3 scripts/orgstate.py queue landNow               # also landUnknown awaitingCi forkNoCi needsReview stale untriaged closeCandidates
 python3 scripts/orgstate.py proto PortNum               # next free number, open claims, collisions
@@ -58,6 +58,7 @@ These exist because the snapshot is a cached, partial view built from public dat
 - **When the script exits 3, stop using the snapshot** for this question and use `gh` directly. Say that you did.
 - **Public repos only.** A repo that is missing is private, archived out of the allowlist, or new; do not infer it has nothing open.
 - **Whose move is a class** (author, reviewer, merger, maintainer), not a person. Do not turn it into a named assignment.
+- **"Waiting on the project" is three classes, not one.** `reviewer` means only "needs a review". A fork PR whose CI a maintainer must approve is `maintainer`, and an approved one is `merger`. For "waiting on us, not the author", filter `mv!=author` and report the split the script prints; on firmware the `maintainer` class is several times larger than `reviewer`. The rules are mechanical: a conflict or failing check makes it the author's move even if the author spoke last, so say which rule put a PR where it is when that matters.
 
 ## Answering
 

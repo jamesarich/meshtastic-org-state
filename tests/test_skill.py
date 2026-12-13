@@ -51,6 +51,14 @@ class Filters(unittest.TestCase):
     def test_booleans_null_and_numbers_match_their_json_spelling(self):
         self.assertTrue(orgstate.matches(self.PR, ["mv=reviewer", "hr=false", "land=null", "q=12"]))
 
+    def test_a_negated_clause_keeps_everything_but_that_value(self):
+        self.assertTrue(orgstate.matches(self.PR, ["mv!=author"]))
+        self.assertFalse(orgstate.matches(self.PR, ["mv!=reviewer"]))
+
+    def test_the_split_by_whose_move_is_printed_in_a_fixed_order(self):
+        prs = [{"mv": "maintainer"}, {"mv": "reviewer"}, {"mv": "maintainer"}]
+        self.assertEqual(orgstate.by_move(prs), "reviewer 1, maintainer 2")
+
     def test_one_clause_that_does_not_match_drops_the_item(self):
         self.assertFalse(orgstate.matches(self.PR, ["mv=reviewer", "hr=true"]))
 
