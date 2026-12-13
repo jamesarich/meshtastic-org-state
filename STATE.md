@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T20:47:55Z, generation 49161848371.1, 68 public repos. Older than 12 hours is stale. Detail: state/index.json.
+Generated 2026-12-13T20:59:13Z, generation 49163031852.1, 68 public repos. Older than 12 hours is stale. Detail: state/index.json.
 
 ## Releases
 
@@ -42,7 +42,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - network-management-client: 5, 45, 4 (404d), none
 - web: 9, 39, 2 (60d), success
 - web-flasher: 6, 39, 0, success
-- Meshtastic-Android: 9, 31, 2 (18d), failure
+- Meshtastic-Android: 8, 31, 2 (18d), pending
 - home-assistant: 3, 31, 3 (292d), success
 - design: 4, 29, 1 (138d), none
 - meshtastic: 18, 13, 6 (30d), success
@@ -104,6 +104,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49161233208.1
+## Since generation 49161848371.1
 
-- open PRs: no change
+- open PRs: Meshtastic-Android -1
