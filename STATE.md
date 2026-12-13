@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T20:42:00Z, generation 49161233208.1, 68 public repos. Older than 12 hours is stale. Detail: state/index.json.
+Generated 2026-12-13T20:47:55Z, generation 49161848371.1, 68 public repos. Older than 12 hours is stale. Detail: state/index.json.
 
 ## Releases
 
@@ -103,3 +103,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - platform-nordicnrf54: 0, 1, 0, success
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
+
+## Since generation 49161233208.1
+
+- open PRs: no change
