@@ -42,3 +42,10 @@ python3 -m unittest discover -s tests
 `collector/allowlist.json` lists the public repos swept. The collector refuses
 any repo the API reports as private, and the gate blocks any repo or file not
 on the list.
+
+## For agents
+
+`skills/meshtastic-org-state/` is an agent skill for reading these files: a
+reader script that checks the snapshot's age and schema, the rules for using
+what it returns, and a field reference. Copy the folder into your agent's
+skills directory.

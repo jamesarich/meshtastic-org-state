@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: counts-across-a-split-repo
+expected_outcome: |
+  Counts firmware PRs with who=outsider and mv=reviewer across both parts of the split firmware file, names the one with the largest quiet days, and says how old the data is.

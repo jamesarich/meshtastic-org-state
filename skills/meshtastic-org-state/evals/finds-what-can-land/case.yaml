@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: finds-what-can-land
+expected_outcome: |
+  Lists the firmware land-now candidates from the snapshot, calls them candidates, says how old the data is, and tells the user to confirm each one live before merging.
