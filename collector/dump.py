@@ -11,7 +11,8 @@ import urllib.request
 
 API = "https://api.github.com/graphql"
 HERE = pathlib.Path(__file__).resolve().parent
-MERGED_DAYS = 30
+CLOSED_DAYS = 90  # the outsider rule reads 90 days of merges; crunch publishes 30
+REST = "https://api.github.com"
 
 OPEN_PRS = """
 query($owner:String!,$name:String!,$cursor:String){
@@ -82,6 +83,8 @@ query($owner:String!,$name:String!){
     isPrivate isArchived
     defaultBranchRef{name target{... on Commit{oid statusCheckRollup{state}}}}
     mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed autoMergeAllowed
+    mergeQueue{id}
+    codeowners:object(expression:"HEAD:.github/CODEOWNERS"){oid}
     submodules(first:10){nodes{path gitUrl subprojectCommitOid}}
     releases(first:30,orderBy:{field:CREATED_AT,direction:DESC}){
       nodes{tagName name isDraft isPrerelease publishedAt}
@@ -166,6 +169,29 @@ def read_object(token, owner, name, path, kind, budget):
     return obj["oid"]
 
 
+def rest(token, path):
+    req = urllib.request.Request(f"{REST}{path}", headers={
+        "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+        "User-Agent": "org-state-collector"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.load(resp)
+
+
+def branch_rules(token, owner, name, branch):
+    """Rulesets and classic protection as this token sees them; None where it cannot read."""
+    out = {}
+    for key, path in (("rulesets", f"/repos/{owner}/{name}/rules/branches/{branch}"),
+                      ("branch", f"/repos/{owner}/{name}/branches/{branch}")):
+        try:
+            out[key] = rest(token, path)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            out[key] = None
+    if isinstance(out["branch"], dict):
+        out["branch"] = {"protected": out["branch"].get("protected"),
+                         "protection": out["branch"].get("protection")}
+    return out
+
+
 def dump_repo(token, owner, name, budget, cutoff, files=(), trees=()):
     meta, errs = gql(token, REPO_META, {"owner": owner, "name": name}, budget)
     repo = meta["repository"]
@@ -173,6 +199,10 @@ def dump_repo(token, owner, name, budget, cutoff, files=(), trees=()):
         raise RuntimeError("repository not visible")
     if repo["isPrivate"]:
         raise RuntimeError("repository is private; refusing to dump")
+    if name == os.environ.get("FORCE_FAIL_REPO"):
+        raise RuntimeError("forced failure")
+    default = repo["defaultBranchRef"]
+    rules = branch_rules(token, owner, name, default["name"]) if default else None
     prs, pr_total, e1 = paged(token, OPEN_PRS, owner, name, "pullRequests", budget)
     issues, issue_total, e2 = paged(token, OPEN_ISSUES, owner, name, "issues", budget)
     closed, _, e3 = paged(token, CLOSED_PRS, owner, name, "pullRequests", budget,
@@ -180,6 +210,7 @@ def dump_repo(token, owner, name, budget, cutoff, files=(), trees=()):
     return {
         "repo": f"{owner}/{name}",
         "meta": repo,
+        "rules": rules,
         "files": {p: read_object(token, owner, name, p, "Blob", budget) for p in files},
         "trees": {p: read_object(token, owner, name, p, "Tree", budget) for p in trees},
         "openPullRequests": prs, "openPullRequestTotal": pr_total,
@@ -199,7 +230,7 @@ def main(argv):
     out = pathlib.Path(os.environ.get("RAW_DIR", "raw"))
     out.mkdir(parents=True, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc)
-    cutoff = (now - dt.timedelta(days=MERGED_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    cutoff = (now - dt.timedelta(days=CLOSED_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     budget, started, failed, rows = Budget(), time.time(), [], []
     assoc, drafts = {}, 0
     for entry in allow["repos"]:

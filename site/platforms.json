@@ -1,0 +1,11 @@
+{
+ "firmware": {"icon": "memory", "label": "firmware"},
+ "protobufs": {"icon": "data_object", "label": "protobufs"},
+ "Meshtastic-Android": {"icon": "android", "label": "android"},
+ "Meshtastic-Apple": {"icon": "laptop_mac", "label": "apple"},
+ "python": {"icon": "terminal", "label": "python"},
+ "web": {"icon": "language", "label": "web"},
+ "device-ui": {"icon": "tv", "label": "device-ui"},
+ "meshtastic": {"icon": "menu_book", "label": "docs site"},
+ "design": {"icon": "palette", "label": "design"}
+}

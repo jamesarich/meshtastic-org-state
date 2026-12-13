@@ -1,0 +1,287 @@
+{
+ "type": "object",
+ "required": [
+  "generation",
+  "generatedAt",
+  "schemaVersion",
+  "org",
+  "insiders",
+  "repos",
+  "pins",
+  "pinErrors",
+  "releaseErrors",
+  "channels",
+  "totals"
+ ],
+ "properties": {
+  "generation": {
+   "type": "string"
+  },
+  "generatedAt": {
+   "type": "string"
+  },
+  "schemaVersion": {
+   "type": "integer"
+  },
+  "org": {
+   "type": "string"
+  },
+  "insiders": {
+   "type": "integer"
+  },
+  "repos": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "rules",
+     "ci",
+     "counts",
+     "outsiderWait",
+     "files",
+     "degraded",
+     "release"
+    ],
+    "properties": {
+     "rules": {
+      "type": "object",
+      "required": [
+       "defaultBranch",
+       "merge",
+       "autoMerge",
+       "mergeQueue",
+       "requiredChecks",
+       "requiredApprovals",
+       "codeowners"
+      ],
+      "properties": {
+       "defaultBranch": {
+        "type": "string"
+       },
+       "merge": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "merge",
+          "squash",
+          "rebase"
+         ]
+        }
+       },
+       "autoMerge": {
+        "type": "boolean"
+       },
+       "mergeQueue": {
+        "enum": [
+         true,
+         "unknown"
+        ]
+       },
+       "requiredChecks": {
+        "type": [
+         "array",
+         "string"
+        ]
+       },
+       "requiredApprovals": {
+        "type": [
+         "integer",
+         "string"
+        ]
+       },
+       "codeowners": {
+        "type": "boolean"
+       }
+      }
+     },
+     "ci": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "counts": {
+      "type": "object",
+      "required": [
+       "prs",
+       "issues",
+       "drafts",
+       "landNow",
+       "landUnknown",
+       "awaitingCi",
+       "forkNoCi",
+       "outsiderPrs"
+      ],
+      "additionalProperties": {
+       "type": "integer"
+      }
+     },
+     "outsiderWait": {
+      "type": "object",
+      "required": [
+       "mergedN",
+       "mergedMedianH",
+       "openN",
+       "openMedianD"
+      ],
+      "properties": {
+       "mergedN": {
+        "type": "integer"
+       },
+       "openN": {
+        "type": "integer"
+       },
+       "mergedMedianH": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "openMedianD": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       }
+      }
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "degraded": {
+      "type": "array"
+     },
+     "release": {
+      "type": "object",
+      "required": [
+       "full",
+       "prerelease"
+      ],
+      "properties": {
+       "full": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "required": [
+         "tag",
+         "date"
+        ],
+        "properties": {
+         "tag": {
+          "type": "string"
+         },
+         "date": {
+          "type": "string"
+         }
+        }
+       },
+       "prerelease": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "required": [
+         "tag",
+         "date"
+        ],
+        "properties": {
+         "tag": {
+          "type": "string"
+         },
+         "date": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "pins": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "consumer",
+     "source",
+     "how",
+     "at",
+     "ahead",
+     "behind",
+     "commit"
+    ],
+    "properties": {
+     "consumer": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "how": {
+      "type": "string"
+     },
+     "at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "ahead": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "behind": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "commit": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "pinErrors": {
+   "type": "integer"
+  },
+  "releaseErrors": {
+   "type": "integer"
+  },
+  "channels": {
+   "type": "object",
+   "required": [
+    "firmwareChannels",
+    "pypi",
+    "appStore",
+    "playStore"
+   ]
+  },
+  "totals": {
+   "type": "object",
+   "required": [
+    "prs",
+    "issues",
+    "drafts",
+    "landNow",
+    "landUnknown",
+    "awaitingCi",
+    "forkNoCi",
+    "outsiderPrs"
+   ],
+   "additionalProperties": {
+    "type": "integer"
+   }
+  }
+ }
+}

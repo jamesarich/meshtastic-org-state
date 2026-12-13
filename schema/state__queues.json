@@ -1,0 +1,111 @@
+{
+ "type": "object",
+ "required": [
+  "generation",
+  "generatedAt",
+  "schemaVersion",
+  "landNow",
+  "landUnknown",
+  "awaitingCi",
+  "forkNoCi"
+ ],
+ "properties": {
+  "generation": {
+   "type": "string"
+  },
+  "generatedAt": {
+   "type": "string"
+  },
+  "schemaVersion": {
+   "type": "integer"
+  },
+  "landNow": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "repo",
+     "n",
+     "age"
+    ],
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer"
+     },
+     "age": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "landUnknown": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "repo",
+     "n",
+     "age"
+    ],
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer"
+     },
+     "age": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "awaitingCi": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "repo",
+     "n",
+     "age"
+    ],
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer"
+     },
+     "age": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "forkNoCi": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "repo",
+     "n",
+     "age"
+    ],
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer"
+     },
+     "age": {
+      "type": "integer"
+     }
+    }
+   }
+  }
+ }
+}

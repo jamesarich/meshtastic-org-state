@@ -1,0 +1,305 @@
+{
+ "type": "object",
+ "required": [
+  "generation",
+  "generatedAt",
+  "schemaVersion",
+  "repo",
+  "counts",
+  "outsiderWait",
+  "prs",
+  "issues",
+  "merged",
+  "closed"
+ ],
+ "properties": {
+  "generation": {
+   "type": "string"
+  },
+  "generatedAt": {
+   "type": "string"
+  },
+  "schemaVersion": {
+   "type": "integer"
+  },
+  "repo": {
+   "type": "string"
+  },
+  "counts": {
+   "type": "object",
+   "required": [
+    "prs",
+    "issues",
+    "drafts",
+    "landNow",
+    "landUnknown",
+    "awaitingCi",
+    "forkNoCi",
+    "outsiderPrs"
+   ],
+   "additionalProperties": {
+    "type": "integer"
+   }
+  },
+  "outsiderWait": {
+   "type": "object",
+   "required": [
+    "mergedN",
+    "mergedMedianH",
+    "openN",
+    "openMedianD"
+   ],
+   "properties": {
+    "mergedN": {
+     "type": "integer"
+    },
+    "openN": {
+     "type": "integer"
+    },
+    "mergedMedianH": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "openMedianD": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    }
+   }
+  },
+  "prs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "n",
+     "sha",
+     "base",
+     "draft",
+     "ms",
+     "ci",
+     "rv",
+     "th",
+     "fork",
+     "wa",
+     "noCi",
+     "who",
+     "land",
+     "closes",
+     "paths",
+     "c",
+     "u"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer"
+     },
+     "sha": {
+      "type": "string"
+     },
+     "base": {
+      "type": "string"
+     },
+     "draft": {
+      "type": "boolean"
+     },
+     "ms": {
+      "type": "string"
+     },
+     "ci": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "rv": {
+      "enum": [
+       "approved",
+       "changes",
+       "stale",
+       "unverified",
+       "none"
+      ]
+     },
+     "th": {
+      "type": "integer"
+     },
+     "fork": {
+      "type": "boolean"
+     },
+     "wa": {
+      "type": "boolean"
+     },
+     "noCi": {
+      "type": "boolean"
+     },
+     "who": {
+      "enum": [
+       "insider",
+       "outsider",
+       "bot"
+      ]
+     },
+     "land": {
+      "enum": [
+       "candidate",
+       "unknown",
+       null
+      ]
+     },
+     "closes": {
+      "type": "array"
+     },
+     "paths": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "c": {
+      "type": "string"
+     },
+     "u": {
+      "type": "string"
+     },
+     "partial": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "th",
+        "paths"
+       ]
+      }
+     },
+     "untrusted": {
+      "type": "object",
+      "required": [
+       "title",
+       "labels",
+       "milestone"
+      ],
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "labels": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "milestone": {
+        "type": "string"
+       },
+       "author": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "issues": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "n",
+     "who",
+     "c",
+     "u"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer"
+     },
+     "who": {
+      "enum": [
+       "insider",
+       "outsider",
+       "bot"
+      ]
+     },
+     "untrusted": {
+      "type": "object",
+      "required": [
+       "title",
+       "labels",
+       "milestone"
+      ],
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "labels": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "milestone": {
+        "type": "string"
+       },
+       "author": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "merged": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "n",
+     "at",
+     "base",
+     "sha"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer"
+     },
+     "sha": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "closed": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "n",
+     "at"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "degraded": {
+   "type": "array"
+  },
+  "parts": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "part": {
+   "type": "integer"
+  }
+ }
+}
