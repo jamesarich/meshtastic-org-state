@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T21:16:58Z, generation 49164835021.1, 68 public repos. Rebuilt hourly; older than 3 hours is stale. Detail: state/index.json.
+Generated 2026-12-13T21:22:44Z, generation 49165604813.1, 68 public repos. Rebuilt hourly; older than 3 hours is stale. Detail: state/index.json.
 
 ## Releases
 
@@ -110,6 +110,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49164228822.1
+## Since generation 49164835021.1
 
-- open PRs: Meshtastic-Android -1
+- open PRs: no change
