@@ -131,11 +131,14 @@
       var checks = r.requiredChecks;
       return [repoName(n), c.prs, c.issues, c.drafts, c.outsiderPrs,
         e.ci === "FAILURE" || e.ci === "ERROR" ? warn("failing") : e.ci ? e.ci.toLowerCase() : "none",
-        r.defaultBranch, add(el("span", "nw"), el("span", null, r.merge.join(", "))), r.mergeQueue === true ? "yes" : "unknown", checks];
+        [r.defaultBranch, r.merge.length === 3 ? "any merge method" : r.merge.join(" or "),
+          r.mergeQueue === true ? "merge queue" : null,
+          checks === "unknown" ? null : checks + (checks === 1 ? " required check" : " required checks")]
+          .filter(Boolean).join(" · ")];
     });
     add(root, panel("Repos", "Open items and working rules as an outside reader sees them. Unknown means not visible to the collector, not absent.",
-      table([{ t: "Repo" }, { t: "PRs", num: 1 }, { t: "Issues", num: 1 }, { t: "Drafts", num: 1 }, { t: "Outside PRs", num: 1 },
-        { t: "Default CI" }, { t: "Branch", mono: 1 }, { t: "Merge" }, { t: "Queue" }, { t: "Checks", num: 1 }], rows)));
+      table([{ t: "Repo" }, { t: "PRs", num: 1 }, { t: "Issues", num: 1 }, { t: "Drafts", num: 1 }, { t: "Outside", num: 1 },
+        { t: "Default CI" }, { t: "Working rules" }], rows)));
   }
 
   function itemTable(rows, limit) {

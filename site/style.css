@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.45}
 a{color:var(--accent)}a:hover{color:#a5f3c0}
-.page{max-width:1320px;margin:0 auto;padding:32px;display:flex;flex-direction:column;gap:28px}
+.page{max-width:1320px;margin:0 auto;padding:clamp(12px,3vw,32px);display:flex;flex-direction:column;gap:28px}
 header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
 h1{margin:0 0 6px;font-size:30px;font-weight:700}
 h2{margin:0 0 4px;font-size:18px;font-weight:600}
@@ -22,8 +22,9 @@ main[hidden]{display:none}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;overflow-x:auto}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:28px;align-items:start}
 table{width:100%;border-collapse:collapse}
-th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-tbody th,td.m,td.num,thead th,.nw{white-space:nowrap}
+tbody th{white-space:nowrap}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.m,td.num,thead th,.nw{white-space:nowrap}
 thead th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 tbody th{font-weight:600}
 tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
