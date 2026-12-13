@@ -167,16 +167,69 @@
         "Workflows at the head commit wait for a maintainer to approve the run.",
         bars(perRepo(q.awaitingCi), "PRs")),
       panel("Oldest awaiting CI approval", null, itemTable(q.awaitingCi, 25))));
-    var waits = Object.keys(index.repos).map(function (n) { return { n: n, w: index.repos[n].outsiderWait }; })
-      .filter(function (r) { return r.w.mergedN || r.w.openN; })
-      .sort(function (a, b) { return (b.w.mergedN + b.w.openN) - (a.w.mergedN + a.w.openN); })
-      .map(function (r) { return [repoName(r.n), r.w.mergedN, r.w.mergedMedianH, r.w.openN, r.w.openMedianD]; });
+    add(root, panel("Fork PRs with no CI at head (" + q.forkNoCi.length + ")",
+      "No check ran and none is waiting for approval.",
+      q.forkNoCi.length ? itemTable(q.forkNoCi, 25) : el("p", "muted", "None.")));
+  }
+
+  function issueLink(repo, n) {
+    var a = link(repo, n);
+    a.href = ORG + encodeURIComponent(repo) + "/issues/" + encodeURIComponent(n);
+    return a;
+  }
+  function unknown(v) { return v === null || v === undefined ? "unknown" : v; }
+  function health(index, h, trends) {
+    var root = document.getElementById("view-health"), t = h.totals, m = t.staleByMove;
+    add(root, add(el("div", "tiles"),
+      tile("No review yet", t.needsReview, "open PRs no person but the author has reviewed"),
+      tile("Quiet over " + h.limits.pr + " days", t.stale, "author " + m.author + " · reviewer " + m.reviewer + " · merger " + m.merger + " · maintainer " + m.maintainer),
+      tile("Untriaged reports", t.untriaged, "since each repo's last release"),
+      tile("Close candidates", t.closeCandidates, "open issues a merged PR says it closes"),
+      tile("CI runs queued", unknown(t.ciQueued), unknown(t.ciRunning) + " running, busiest repos")));
+    var names = Object.keys(h.repos);
+    function by(f) { return names.slice().sort(function (a, b) { return f(h.repos[b]) - f(h.repos[a]) || (a < b ? -1 : 1); }); }
+    function total(s) { return s.author + s.reviewer + s.merger + s.maintainer; }
+    var staleRows = by(function (r) { return total(r.stale); }).filter(function (n) { return total(h.repos[n].stale) || h.repos[n].staleIssues; })
+      .map(function (n) { var s = h.repos[n].stale; return [repoName(n), s.author, s.reviewer, s.merger, s.maintainer, h.repos[n].staleIssues]; });
+    add(root,
+      panel("Quiet pull requests, by whose move it is",
+        "Not a draft, and no person has commented, reviewed or pushed for more than " + h.limits.pr + " days. Author: changes requested, failing checks, a conflict or open threads. Maintainer: CI needs approval. Merger: approved. Reviewer: everything else. Maint. is a maintainer. Issues are quiet after " + h.limits.issue + " days.",
+        table([{ t: "Repo" }, { t: "Author", num: 1 }, { t: "Reviewer", num: 1 }, { t: "Merger", num: 1 }, { t: "Maint.", num: 1 }, { t: "Issues", num: 1 }], staleRows.slice(0, 14)),
+        staleRows.length > 14 ? el("p", "note", (staleRows.length - 14) + " more repos with fewer are in state/health.json.") : null));
+    var needs = by(function (r) { return r.needsReview; }).filter(function (n) { return h.repos[n].needsReview >= 3; })
+      .map(function (n) { return { name: n, value: h.repos[n].needsReview, detail: h.repos[n].reviewUnknown ? h.repos[n].reviewUnknown + " unknown" : "" }; });
     add(root, add(el("div", "cols"),
+      panel("No review from a person yet (" + t.needsReview + ")",
+        "Open, not a draft, and reviewed by nobody but bots and the author. Anyone can pick one up. Repos with 3 or more.",
+        needs.length ? bars(needs, "PRs") : el("p", "muted", "None.")),
+      panel("Quiet the longest", null,
+        table([{ t: "Pull request" }, { t: "Quiet days", num: 1 }, { t: "Waits on" }],
+          h.stale.slice(0, 20).map(function (r) { return [link(r.repo, r.n), r.q, r.mv]; })))));
+    var waits = by(function (r) { return r.outsiderWait.mergedN + r.outsiderWait.openN; })
+      .filter(function (n) { var w = h.repos[n].outsiderWait; return w.mergedN || w.openN; })
+      .map(function (n) { var w = h.repos[n].outsiderWait; return [repoName(n), w.mergedN, w.mergedMedianH, w.mergedP75H, w.openN, w.openMedianD]; });
+    var ci = by(function (r) { return r.ci.failing + r.ci.pending + r.ci.awaiting; })
+      .filter(function (n) { var c = h.repos[n].ci; return c.failing || c.pending || c.awaiting || (h.ciQueue && h.ciQueue[n]) || /FAILURE|ERROR/.test(c.default || ""); })
+      .map(function (n) {
+        var c = h.repos[n].ci, q = h.ciQueue && h.ciQueue[n];
+        return [repoName(n), /FAILURE|ERROR/.test(c.default || "") ? warn("failing") : dash((c.default || "").toLowerCase()), c.failing, c.pending, c.awaiting, q ? q.queued : null, q ? q.running : null];
+      });
+    add(root,
       panel("Outside contributor wait", "Merged in the last 30 days, and still open, for authors with no merge rights in evidence.",
-        table([{ t: "Repo" }, { t: "Merged", num: 1 }, { t: "Median hours", num: 1 }, { t: "Open", num: 1 }, { t: "Median days", num: 1 }], waits)),
-      panel("Fork PRs with no CI at head (" + q.forkNoCi.length + ")",
-        "No check ran and none is waiting for approval.",
-        q.forkNoCi.length ? itemTable(q.forkNoCi, 25) : el("p", "muted", "None."))));
+        table([{ t: "Repo" }, { t: "Merged", num: 1 }, { t: "Median hours", num: 1 }, { t: "75th pct hours", num: 1 }, { t: "Open", num: 1 }, { t: "Median days", num: 1 }], waits.slice(0, 14))),
+      panel("CI pressure",
+        "Open pull requests by the state of their checks, and workflow runs queued or running now" + (h.ciQueueAvailable ? " in the busiest repos." : " (run counts unavailable this run)."),
+        table([{ t: "Repo" }, { t: "Default branch" }, { t: "Failing", num: 1 }, { t: "Running", num: 1 }, { t: "Awaiting approval", num: 1 }, { t: "Runs queued", num: 1 }, { t: "Runs running", num: 1 }], ci)));
+    add(root, add(el("div", "cols"),
+      panel("Untriaged reports (" + t.untriaged + ")",
+        "Opened since the repo's last release, not a feature request, with no assignee, milestone, added label or reply from someone with merge rights.",
+        h.untriaged.length ? table([{ t: "Issue" }, { t: "Age in days", num: 1 }], h.untriaged.slice(0, 25).map(function (r) { return [issueLink(r.repo, r.n), r.age]; })) : el("p", "muted", "None.")),
+      panel("Close candidates (" + t.closeCandidates + ")",
+        "Open issues that a merged pull request says it closes. GitHub closes them itself only on a merge to the default branch, so a merge into a feature branch may not have shipped the fix. A person decides.",
+        h.closeCandidates.length ? table([{ t: "Issue" }, { t: "Merged pull request" }, { t: "Into branch", mono: 1 }, { t: "Merged" }], h.closeCandidates.map(function (r) { return [issueLink(r.repo, r.n), link(r.by, r.pr), r.base, r.merged]; })) : el("p", "muted", "None."))));
+    var days = trends.rows.slice(-14).reverse().map(function (r) { return [r.day, r.org.needsReview, r.org.stale, r.org.untriaged, r.org.closeCandidates]; });
+    add(root, panel("Day by day", "One row a day, the last 14. state/trends.json holds 90 days with per-repo outsider wait.",
+      table([{ t: "Day" }, { t: "No review yet", num: 1 }, { t: "Quiet PRs", num: 1 }, { t: "Untriaged", num: 1 }, { t: "Close candidates", num: 1 }], days)));
   }
 
   function prLinks(repo, numbers, limit) {
@@ -256,8 +309,8 @@
   }
 
   function show() {
-    var view = location.hash === "#queues" ? "queues" : location.hash === "#flow" ? "flow" : "overview";
-    ["overview", "flow", "queues"].forEach(function (v) { document.getElementById("view-" + v).hidden = v !== view; });
+    var view = ["queues", "flow", "health"].indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : "overview";
+    ["overview", "flow", "queues", "health"].forEach(function (v) { document.getElementById("view-" + v).hidden = v !== view; });
     document.querySelectorAll("nav a[data-view]").forEach(function (a) {
       a.className = a.getAttribute("data-view") === view ? "on" : "";
     });
@@ -277,7 +330,7 @@
   window.addEventListener("hashchange", show);
   show();
   Promise.all([get("platforms.json"), get("state/index.json"), get("state/queues.json"),
-    get("state/changes.json"), get("state/protobufs.json")]).then(function (d) {
+    get("state/changes.json"), get("state/protobufs.json"), get("state/health.json"), get("state/trends.json")]).then(function (d) {
     platforms = d[0];
     var index = d[1], hours = (Date.now() - Date.parse(index.generatedAt)) / 36e5;
     document.getElementById("age").textContent = "Data from " + index.generatedAt.replace("T", " ").replace(":00Z", " UTC").replace("Z", " UTC")
@@ -287,6 +340,7 @@
     overview(index);
     flow(index, d[3], d[4]);
     queues(index, d[2]);
+    health(index, d[5], d[6]);
   }).catch(function (err) {
     document.getElementById("age").textContent = "No data";
     banner("Could not load the state files: " + err.message);
