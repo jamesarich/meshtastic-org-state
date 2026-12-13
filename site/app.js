@@ -73,13 +73,14 @@
       var name = add(el("div"), el("span", "ms", (platforms[r.name] || { icon: "folder" }).icon), el("span", null, label(r.name)));
       var bar = el("div", "bar");
       bar.style.width = Math.max(1, Math.round(70 * r.value / max)) + "%";
-      var track = add(el("div", "track"), bar, el("span", "val", r.value + " " + unit));
-      hover(track, label(r.name) + ": " + r.value + " " + unit + (r.detail ? ", " + r.detail : ""));
+      var text = r.value + " " + (r.value === 1 ? unit.replace(/s$/, "") : unit) + (r.detail ? " · " + r.detail : "");
+      var track = add(el("div", "track"), bar, el("span", "val", text));
+      hover(track, label(r.name) + ": " + text);
       add(wrap, name, track);
     });
     return wrap;
   }
-  function warn(text) { return add(el("span"), el("span", "ms warn", "warning"), el("span", null, text)); }
+  function warn(text) { return add(el("span", "nw"), el("span", "ms warn", "warning"), el("span", null, text)); }
 
   function overview(index) {
     var root = document.getElementById("overview"), t = index.totals, names = Object.keys(index.repos);
@@ -100,41 +101,41 @@
       .map(function (n) {
         var r = index.repos[n].release;
         return [repoName(n), r.full ? r.full.tag : null, r.full ? r.full.date : null,
-          r.prerelease ? r.prerelease.tag : null, offered[n]];
+          r.prerelease && r.prerelease.tag !== "unknown" ? r.prerelease.tag : null, offered[n]];
       });
     var pins = index.pins.map(function (p) {
       var at = (p.at || p.commit || "unknown") + (p.ahead ? " +" + p.ahead : "");
       return [repoName(p.consumer), label(p.source), p.how, at,
         p.behind === null ? null : p.behind > 0 ? warn(p.behind + " commits") : "current"];
     });
-    add(root, add(el("div", "cols"),
+    add(root,
       panel("Releases", "Latest published release per repo, and what users are offered.",
         table([{ t: "Repo" }, { t: "Full", mono: 1 }, { t: "Date", mono: 1 }, { t: "Prerelease", mono: 1 }, { t: "Offered to users" }], rel)),
       panel("Pins", "What each repo builds against, and how far that is behind its source's default branch."
         + (index.pinErrors ? " " + index.pinErrors + " pins could not be read." : ""),
-        table([{ t: "Consumer" }, { t: "Source" }, { t: "How" }, { t: "Pinned at", mono: 1 }, { t: "Behind" }], pins))));
+        table([{ t: "Consumer" }, { t: "Source" }, { t: "How" }, { t: "Pinned at", mono: 1 }, { t: "Behind" }], pins)));
 
     var waits = names.map(function (n) { return { name: n, w: index.repos[n].outsiderWait }; })
-      .filter(function (r) { return r.w.openMedianD !== null; })
+      .filter(function (r) { return r.w.openN >= 3; })
       .sort(function (a, b) { return b.w.openMedianD - a.w.openMedianD; }).slice(0, 12)
       .map(function (r) { return { name: r.name, value: r.w.openMedianD, detail: r.w.openN + " open" }; });
     add(root, panel("Median age of open outside PRs",
       "Open, non-draft pull requests from people with no merge of another person's PR in 90 days ("
-      + index.insiders + " people have one). Top 12 repos.", bars(waits, "days")));
+      + index.insiders + " people have one). Repos with at least 3 such PRs, top 12.", bars(waits, "days")));
 
     var rows = names.slice().sort(function (a, b) {
       var x = index.repos[a].counts, y = index.repos[b].counts;
       return (y.prs + y.issues) - (x.prs + x.issues);
     }).map(function (n) {
       var e = index.repos[n], c = e.counts, r = e.rules;
-      var checks = r.requiredChecks === "unknown" ? "unknown" : r.requiredChecks.length;
+      var checks = r.requiredChecks;
       return [repoName(n), c.prs, c.issues, c.drafts, c.outsiderPrs,
         e.ci === "FAILURE" || e.ci === "ERROR" ? warn("failing") : e.ci ? e.ci.toLowerCase() : "none",
-        r.defaultBranch, r.merge.join(", "), r.mergeQueue === true ? "yes" : "unknown", checks];
+        r.defaultBranch, add(el("span", "nw"), el("span", null, r.merge.join(", "))), r.mergeQueue === true ? "yes" : "unknown", checks];
     });
     add(root, panel("Repos", "Open items and working rules as an outside reader sees them. Unknown means not visible to the collector, not absent.",
       table([{ t: "Repo" }, { t: "PRs", num: 1 }, { t: "Issues", num: 1 }, { t: "Drafts", num: 1 }, { t: "Outside PRs", num: 1 },
-        { t: "Default CI" }, { t: "Branch", mono: 1 }, { t: "Merge" }, { t: "Queue" }, { t: "Required checks", num: 1 }], rows)));
+        { t: "Default CI" }, { t: "Branch", mono: 1 }, { t: "Merge" }, { t: "Queue" }, { t: "Checks", num: 1 }], rows)));
   }
 
   function itemTable(rows, limit) {

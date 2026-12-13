@@ -85,6 +85,8 @@ query($owner:String!,$name:String!){
     mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed autoMergeAllowed
     mergeQueue{id}
     codeowners:object(expression:"HEAD:.github/CODEOWNERS"){oid}
+    codeownersRoot:object(expression:"HEAD:CODEOWNERS"){oid}
+    codeownersDocs:object(expression:"HEAD:docs/CODEOWNERS"){oid}
     submodules(first:10){nodes{path gitUrl subprojectCommitOid}}
     releases(first:30,orderBy:{field:CREATED_AT,direction:DESC}){
       nodes{tagName name isDraft isPrerelease publishedAt}
@@ -251,6 +253,7 @@ def main(argv):
         drafts += sum(1 for r in raw["meta"]["releases"]["nodes"] if r["isDraft"])
         rows.append({"repo": name, "cost": budget.cost - before, "seconds": round(time.time() - t0, 1),
                      "openPRs": len(raw["openPullRequests"]), "openIssues": len(raw["openIssues"]),
+                     "openPRTotal": raw["openPullRequestTotal"], "openIssueTotal": raw["openIssueTotal"],
                      "recentlyClosed": len(raw["recentlyClosedPullRequests"]),
                      "partialErrors": len(raw["partialErrors"])})
     report = {

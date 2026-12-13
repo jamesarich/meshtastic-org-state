@@ -43,8 +43,12 @@ jobs:
       - name: Fetch the last published index
         run: |
           mkdir -p prev
-          if git fetch -q --depth=1 origin data; then
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch -q --depth=1 origin data
             git archive FETCH_HEAD state/index.json | tar -x -C prev
+          elif [ $? -ne 2 ]; then
+            echo "could not reach origin to look for the data branch" >&2
+            exit 1
           fi
       - name: Dump raw state
         run: python3 collector/dump.py
@@ -92,8 +96,12 @@ jobs:
         env:
           GENERATION: ${{ github.run_id }}.${{ github.run_attempt }}
         run: |
-          if git fetch -q --depth=1 origin data; then
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch -q --depth=1 origin data
             git worktree add -q --detach ../pub FETCH_HEAD
+          elif [ $? -ne 2 ]; then
+            echo "could not reach origin to look for the data branch" >&2
+            exit 1
           else
             git worktree add -q --detach ../pub
             git -C ../pub checkout -q --orphan data

@@ -89,9 +89,9 @@
      "who",
      "land",
      "closes",
-     "paths",
      "c",
-     "u"
+     "u",
+     "closesOther"
     ],
     "properties": {
      "n": {
@@ -140,7 +140,8 @@
       "enum": [
        "insider",
        "outsider",
-       "bot"
+       "bot",
+       "unknown"
       ]
      },
      "land": {
@@ -153,12 +154,6 @@
      "closes": {
       "type": "array"
      },
-     "paths": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
      "c": {
       "type": "string"
      },
@@ -170,7 +165,8 @@
       "items": {
        "enum": [
         "th",
-        "paths"
+        "paths",
+        "ci"
        ]
       }
      },
@@ -196,8 +192,17 @@
        },
        "author": {
         "type": "string"
+       },
+       "paths": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
        }
       }
+     },
+     "closesOther": {
+      "type": "integer"
      }
     }
    }
@@ -220,7 +225,8 @@
       "enum": [
        "insider",
        "outsider",
-       "bot"
+       "bot",
+       "unknown"
       ]
      },
      "untrusted": {

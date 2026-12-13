@@ -52,7 +52,8 @@
        "mergeQueue",
        "requiredChecks",
        "requiredApprovals",
-       "codeowners"
+       "codeowners",
+       "untrusted"
       ],
       "properties": {
        "defaultBranch": {
@@ -79,7 +80,7 @@
        },
        "requiredChecks": {
         "type": [
-         "array",
+         "integer",
          "string"
         ]
        },
@@ -91,6 +92,12 @@
        },
        "codeowners": {
         "type": "boolean"
+       },
+       "untrusted": {
+        "type": "object",
+        "required": [
+         "checks"
+        ]
        }
       }
      },

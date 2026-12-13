@@ -63,7 +63,7 @@ def raw(name, prs=(), issues=(), closed=(), rules=None, tag="v1.2.3"):
     return {
         "repo": f"meshtastic/{name}",
         "meta": {"isPrivate": False, "mergeCommitAllowed": False, "squashMergeAllowed": True,
-                 "rebaseMergeAllowed": False, "autoMergeAllowed": True, "mergeQueue": None, "codeowners": None,
+                 "rebaseMergeAllowed": False, "autoMergeAllowed": True, "mergeQueue": None, "codeowners": None, "codeownersRoot": None, "codeownersDocs": None,
                  "defaultBranchRef": {"name": "main", "target": {"oid": HEAD, "statusCheckRollup": {"state": "SUCCESS"}}},
                  "releases": {"nodes": [{"tagName": tag, "isDraft": False, "isPrerelease": False,
                                          "publishedAt": "2026-11-27T00:00:00Z"}]}},

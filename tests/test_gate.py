@@ -30,6 +30,25 @@ class Gate(unittest.TestCase):
         report = {"failed": [{"repo": "b", "error": "timeout"}]}
         self.assertIn("dump failed for b", gate.check(built(raws()), allow("a", "b"), report, SCHEMAS))
 
+    def test_a_repo_read_with_partial_api_errors_blocks(self):
+        report = {"failed": [], "perRepo": [{"repo": "a", "partialErrors": 1, "openPRs": 20, "openIssues": 1}]}
+        self.assertIn("a: 1 partial API errors", gate.check(built(raws()), allow("a", "b"), report, SCHEMAS))
+
+    def test_fewer_items_read_than_the_api_counted_blocks(self):
+        row = {"repo": "a", "partialErrors": 0, "openPRs": 20, "openPRTotal": 25, "openIssues": 1, "openIssueTotal": 1}
+        problems = gate.check(built(raws()), allow("a", "b"), {"failed": [], "perRepo": [row]}, SCHEMAS)
+        self.assertIn("a: read 20 of 25 openPRs", problems)
+
+    def test_a_count_off_by_the_paging_drift_passes(self):
+        row = {"repo": "a", "partialErrors": 0, "openPRs": 20, "openPRTotal": 22, "openIssues": 1, "openIssueTotal": 1}
+        self.assertEqual(gate.check(built(raws()), allow("a", "b"), {"failed": [], "perRepo": [row]}, SCHEMAS), [])
+
+    def test_a_stray_file_beside_a_listed_repo_blocks(self):
+        files = dict(built(raws()), **{"state/repos/a.evil.json": "{}", "notes.txt": "x"})
+        problems = gate.check(files, allow("a", "b"), OK, SCHEMAS)
+        self.assertIn("unlisted file state/repos/a.evil.json", problems)
+        self.assertIn("unlisted file notes.txt", problems)
+
     def test_an_allowlisted_repo_missing_from_the_output_blocks(self):
         files = built({"a": raws()["a"]}, names=["a", "b"])
         self.assertIn("missing repo b", gate.check(files, allow("a", "b"), OK, SCHEMAS))

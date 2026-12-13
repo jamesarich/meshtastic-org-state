@@ -13,15 +13,17 @@ nav a{padding:12px 16px;border-radius:8px;text-decoration:none;background:var(--
 nav a.on{background:var(--accent);color:#0d1a12}
 main{display:flex;flex-direction:column;gap:28px}
 main[hidden]{display:none}
+.banner[hidden]{display:none}
 .banner{background:var(--panel);border:1px solid var(--warn);border-radius:12px;padding:14px 18px;display:flex;gap:10px;align-items:center}
 .tiles{display:flex;flex-wrap:wrap;gap:16px}
 .tile{flex:1 1 200px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
 .tile .k{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .tile .v{font-size:32px;font-weight:700;margin:4px 0}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;overflow-x:auto}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:28px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:28px;align-items:start}
 table{width:100%;border-collapse:collapse}
-th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tbody th,td.m,td.num,thead th,.nw{white-space:nowrap}
 thead th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 tbody th{font-weight:600}
 tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}

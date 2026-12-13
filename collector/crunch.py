@@ -44,9 +44,11 @@ def find_mergers(raws, since):
 
 
 def author_class(actor, mergers):
+    if not actor:
+        return UNKNOWN
     if is_bot(actor):
         return "bot"
-    if actor and actor["login"] in mergers:
+    if actor["login"] in mergers:
         return "insider"
     return "outsider"
 
@@ -58,11 +60,13 @@ def clean_text(text, limit=60):
 
 def safe_tag(text):
     """A tag or version, or `unknown` when it is not shaped like one."""
-    return text if isinstance(text, str) and re.fullmatch(r"v?\d+(\.\d+){1,3}[A-Za-z0-9._-]{0,24}", text) else UNKNOWN
+    shape = r"v?[0-9]+\.[0-9]+(\.[0-9]+)?(\.[0-9a-f]{7,8})?([-.](rc|alpha|beta|pre)[.-]?[0-9]{0,3})?"
+    return text if isinstance(text, str) and re.fullmatch(shape, text) else UNKNOWN
 
 
-def safe_name(text):
-    return text if isinstance(text, str) and re.fullmatch(r"[A-Za-z0-9._/-]{1,60}", text) else UNKNOWN
+def safe_branch(text):
+    """A base branch name. Only people with push access create branches in the repo itself."""
+    return text if isinstance(text, str) and re.fullmatch(r"[A-Za-z0-9._/-]{1,40}", text) else UNKNOWN
 
 
 def review_state(pr, mergers):
@@ -79,9 +83,8 @@ def review_state(pr, mergers):
         return "stale"
     if conn["totalCount"] > len(reviews):
         return "unverified"
-    counted = pr.get("reviewDecision") == "APPROVED" or any(
-        (r.get("author") or {}).get("login") in mergers for r in at_head)
-    return "approved" if counted else "unverified"
+    by_merger = any((r.get("author") or {}).get("login") in mergers for r in at_head)
+    return "approved" if by_merger else "unverified"
 
 
 def unresolved_threads(pr):
@@ -107,7 +110,14 @@ def awaiting_ci_approval(pr):
     return any(s["conclusion"] == "ACTION_REQUIRED" for s in head_commit(pr)["checkSuites"]["nodes"])
 
 
+def suites_partial(pr):
+    conn = head_commit(pr)["checkSuites"]
+    return conn["totalCount"] > len(conn["nodes"])
+
+
 def fork_without_ci(pr):
+    if suites_partial(pr):
+        return False
     return pr["isCrossRepository"] and rollup(pr) is None and not awaiting_ci_approval(pr)
 
 
@@ -124,32 +134,41 @@ def land_state(pr, review, threads, partial):
 
 def top_paths(pr):
     conn = pr["files"]
-    paths = sorted({safe_name(n["path"].split("/")[0]) if "/" in n["path"] else "." for n in conn["nodes"]})
+    paths = sorted({clean_text(n["path"].split("/")[0], 40) if "/" in n["path"] else "." for n in conn["nodes"]})
     return paths, conn["totalCount"] > len(conn["nodes"])
 
 
-def pr_item(pr, mergers, repo):
+def pr_item(pr, mergers, repo, listed=()):
     review = review_state(pr, mergers)
     threads, threads_partial = unresolved_threads(pr)
     paths, paths_partial = top_paths(pr)
-    closes = [n["number"] if n["repository"]["nameWithOwner"] == repo else
-              safe_name(n["repository"]["nameWithOwner"]) + "#" + str(n["number"])
-              for n in pr["closingIssuesReferences"]["nodes"]]
+    org = repo.split("/")[0]
+    closes, closes_other = [], 0
+    for ref in pr["closingIssuesReferences"]["nodes"]:
+        owner, _, name = ref["repository"]["nameWithOwner"].partition("/")
+        if ref["repository"]["nameWithOwner"] == repo:
+            closes.append(ref["number"])
+        elif owner == org and name in listed:
+            closes.append(f"{name}#{ref['number']}")
+        else:
+            closes_other += 1
     item = {
-        "n": pr["number"], "sha": pr["headRefOid"], "base": safe_name(pr["baseRefName"]),
+        "n": pr["number"], "sha": pr["headRefOid"], "base": safe_branch(pr["baseRefName"]),
         "draft": pr["isDraft"], "ms": pr["mergeStateStatus"], "ci": rollup(pr), "rv": review,
         "th": threads, "fork": pr["isCrossRepository"], "wa": awaiting_ci_approval(pr),
         "noCi": fork_without_ci(pr), "who": author_class(pr.get("author"), mergers),
         "land": land_state(pr, review, threads, threads_partial),
-        "closes": closes, "paths": paths, "c": pr["createdAt"][:10], "u": pr["updatedAt"][:10],
+        "closes": closes, "closesOther": closes_other, "c": pr["createdAt"][:10], "u": pr["updatedAt"][:10],
         "untrusted": {
+            "paths": paths,
             "title": clean_text(pr["title"]),
             "labels": [clean_text(n["name"], 30) for n in pr["labels"]["nodes"]],
             "milestone": clean_text((pr.get("milestone") or {}).get("title"), 30),
             "author": clean_text((pr.get("author") or {}).get("login"), 40),
         },
     }
-    partial = [k for k, flag in (("th", threads_partial), ("paths", paths_partial)) if flag]
+    partial = [k for k, flag in (("th", threads_partial), ("paths", paths_partial),
+                                 ("ci", suites_partial(pr))) if flag]
     if partial:
         item["partial"] = partial
     return item
@@ -172,7 +191,7 @@ def closed_items(raw, since):
     for pr in raw["recentlyClosedPullRequests"]:
         if pr.get("mergedAt"):
             if pr["mergedAt"] >= since:
-                merged.append({"n": pr["number"], "at": pr["mergedAt"][:10], "base": safe_name(pr["baseRefName"]),
+                merged.append({"n": pr["number"], "at": pr["mergedAt"][:10], "base": safe_branch(pr["baseRefName"]),
                                "sha": (pr.get("mergeCommit") or {}).get("oid")})
         elif pr.get("closedAt") and pr["closedAt"] >= since:
             closed.append({"n": pr["number"], "at": pr["closedAt"][:10]})
@@ -196,23 +215,29 @@ def working_rules(raw):
     """How the repo merges, as far as this token can see. What it cannot see is `unknown`, never false."""
     meta, rules = raw["meta"], raw.get("rules") or {}
     rulesets, branch = rules.get("rulesets"), rules.get("branch")
-    types = {r["type"]: r.get("parameters") or {} for r in rulesets or []}
+    types = {}
+    for rule in rulesets or []:
+        types.setdefault(rule["type"], []).append(rule.get("parameters") or {})
     checks = None
     if rulesets is not None or branch is not None:
-        found = [c["context"] for c in types.get("required_status_checks", {}).get("required_status_checks", [])]
+        found = [c["context"] for p in types.get("required_status_checks", [])
+                 for c in p.get("required_status_checks", [])]
         found += ((branch or {}).get("protection") or {}).get("required_status_checks", {}).get("contexts", [])
         checks = sorted({clean_text(c, 40) for c in found})
-    approvals = types.get("pull_request", {}).get("required_approving_review_count")
+    counts = [p["required_approving_review_count"] for p in types.get("pull_request", [])
+              if isinstance(p.get("required_approving_review_count"), int)]
+    approvals = max(counts) if counts else None
     default = meta["defaultBranchRef"]
     return {
-        "defaultBranch": safe_name(default["name"]) if default else UNKNOWN,
+        "defaultBranch": safe_branch(default["name"]) if default else UNKNOWN,
         "merge": [m for m, on in (("merge", meta["mergeCommitAllowed"]), ("squash", meta["squashMergeAllowed"]),
                                   ("rebase", meta["rebaseMergeAllowed"])) if on],
         "autoMerge": meta["autoMergeAllowed"],
         "mergeQueue": True if meta.get("mergeQueue") or "merge_queue" in types else UNKNOWN,
-        "requiredChecks": checks if checks is not None else UNKNOWN,
-        "requiredApprovals": approvals if isinstance(approvals, int) else UNKNOWN,
-        "codeowners": bool(meta.get("codeowners")),
+        "requiredChecks": len(checks) if checks is not None else UNKNOWN,
+        "requiredApprovals": approvals if approvals is not None else UNKNOWN,
+        "codeowners": any(meta.get(k) for k in ("codeowners", "codeownersRoot", "codeownersDocs")),
+        "untrusted": {"checks": checks or []},
     }
 
 
@@ -250,8 +275,8 @@ def fit_repo(name, doc, budget):
     return {p: dict(head, part=i + 1, parts=paths, **chunk) for i, (p, chunk) in enumerate(zip(paths, chunks))}
 
 
-def build_repo(name, raw, mergers, now, since):
-    prs = [pr_item(pr, mergers, raw["repo"]) for pr in raw["openPullRequests"]]
+def build_repo(name, raw, mergers, now, since, listed=()):
+    prs = [pr_item(pr, mergers, raw["repo"], listed) for pr in raw["openPullRequests"]]
     issues = [issue_item(i, mergers) for i in raw["openIssues"]]
     merged, closed = closed_items(raw, since)
     counts = {
@@ -379,8 +404,9 @@ Before pushing to a pull request, check that pull request live; this is as old a
 
 Open PR fields: n number, sha head commit, base branch, draft, ms merge state, ci check rollup,
 rv review at head (approved, changes, stale, unverified, none), th unresolved threads, fork,
-wa awaiting CI approval, noCi, who (insider, outsider, bot), land (candidate, unknown, null),
-closes, paths top-level directories touched, c created, u updated, partial fields that are lower bounds.
+wa awaiting CI approval, noCi, who (insider, outsider, bot, unknown), land (candidate, unknown, null),
+closes, closesOther count of closing links outside the swept repos, c created, u updated,
+partial fields that are lower bounds, untrusted.paths top-level directories touched.
 """
 
 
@@ -395,7 +421,7 @@ def build(raws, pins, releases, allow, now, generation, prev=None):
         name = entry["name"]
         if name not in raws:
             continue
-        doc, summary = build_repo(name, raws[name], mergers, now, since)
+        doc, summary = build_repo(name, raws[name], mergers, now, since, {e["name"] for e in allow["repos"]})
         docs[name] = doc
         parts = fit_repo(name, dict(doc, **stamp), BUDGETS["repo"])
         for path, part in parts.items():

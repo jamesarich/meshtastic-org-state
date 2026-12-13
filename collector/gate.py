@@ -3,6 +3,7 @@
 import json
 import os
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -10,6 +11,8 @@ sys.path.insert(0, str(HERE))
 
 import crunch  # noqa: E402
 
+FIXED_FILES = ("STATE.md", "llms.txt", "state/index.json", "state/queues.json")
+DRIFT = 2  # items opened or closed while the dump was paging
 TYPES = {"object": dict, "array": list, "string": str, "integer": int, "boolean": bool, "null": type(None)}
 
 
@@ -59,6 +62,12 @@ def unexplained_drops(index, prev, closed_since):
 def check(files, allow, report, schemas, prev=None, closed_since=None):
     """Reasons this generation must not be published; empty means publish."""
     problems = [f"dump failed for {f['repo']}" for f in report.get("failed", [])]
+    for row in report.get("perRepo", []):
+        if row.get("partialErrors"):
+            problems.append(f"{row['repo']}: {row['partialErrors']} partial API errors")
+        for got, total in (("openPRs", "openPRTotal"), ("openIssues", "openIssueTotal")):
+            if abs(row.get(total, row[got]) - row[got]) > DRIFT:
+                problems.append(f"{row['repo']}: read {row[got]} of {row[total]} {got}")
     listed = {e["name"] for e in allow["repos"]}
     try:
         index = json.loads(files["state/index.json"])
@@ -69,13 +78,12 @@ def check(files, allow, report, schemas, prev=None, closed_since=None):
     problems += [f"missing repo {n}" for n in sorted(listed - present)]
     problems += [f"unlisted repo {n}" for n in sorted(present - listed)]
     for path in files:
-        if path.startswith("state/repos/"):
-            stem = path[len("state/repos/"):-len(".json")]
-            if stem not in listed and stem.rsplit(".", 1)[0] not in listed:
-                problems.append(f"unlisted file {path}")
+        part = re.fullmatch(r"state/repos/(.+?)(\.[0-9]+)?\.json", path)
+        if path not in FIXED_FILES and not (part and part.group(1) in listed):
+            problems.append(f"unlisted file {path}")
     for name, entry in index.get("repos", {}).items():
         problems += [f"{name}: no {k} count" for k in crunch.COUNT_KEYS
-                     if not isinstance(entry.get("counts", {}).get(k), int)]
+                     if type(entry.get("counts", {}).get(k)) is not int]
         problems += [f"{name}: file {p} not built" for p in entry.get("files", []) if p not in files]
     problems += [f"queues: no {k}" for k in crunch.QUEUE_KEYS if not isinstance(queues.get(k), list)]
     for path, text in files.items():
