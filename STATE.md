@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T21:58:21Z, generation 49169354516.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-13T22:04:47Z, generation 49169986989.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -43,7 +43,7 @@ Generated 2026-12-13T21:58:21Z, generation 49169354516.1, 68 public repos. Rebui
 - PRs quiet for more than 30 days: 188, waiting on: author 96, reviewer 89, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 41 (0 more unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 7, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 4, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -63,7 +63,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - meshtastic: 18, 13, 6 (30d), success
 - Meshtastic-arduino: 6, 16, 3 (573d), success
 - Meshtastic-Apple: 7, 14, 2 (78d), success
-- framework-portduino: 5, 12, 2 (194d), none
+- framework-portduino: 5, 12, 2 (195d), none
 - Meshtasticator: 11, 3, 1 (226d), success
 - nRF52_Bootloader: 4, 10, 1 (17d), success
 - zephyr: 13, 0, 0, none
@@ -119,6 +119,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49168445932.1
+## Since generation 49169354516.1
 
-- open PRs: firmware +1
+- open PRs: no change

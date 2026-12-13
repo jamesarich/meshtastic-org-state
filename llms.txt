@@ -8,7 +8,8 @@ Before pushing to a pull request, check that pull request live; this is as old a
 
 - STATE.md: one-page digest. Releases, pins, queue counts, one line per repo.
 - state/index.json: per repo readAt (when that repo was last read; unchanged repos are re-read every 6 hours), working rules, default-branch CI, latest releases, counts, outsider wait; pins; channels; file paths.
-- state/protobufs.json: next free number per message and enum, numbers open PRs claim (taken means the
+- state/protobufs.json: next free number per message and enum (one past the highest, so not a gap), `used`
+  ranges on the default branch for scopes open PRs touch, numbers open PRs claim (taken means the
   default branch has since used that number), and numbers two open PRs both want.
 - state/changes.json: protobufs PRs with the PRs in other repos that reference them, open alignment topics
   per platform, and the firmware release line (PRs merged to the default branch but not on the release branch).
