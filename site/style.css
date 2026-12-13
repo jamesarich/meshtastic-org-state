@@ -33,6 +33,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .ms.warn{color:var(--warn);margin-right:6px}
 .m{font-family:"JetBrains Mono",monospace;font-size:13px}
 .muted{color:var(--muted)}
+a.m{white-space:nowrap}
 .bars{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:center}
 .bars .track{display:flex;align-items:center;gap:10px;min-width:0}
 .bars .bar{height:14px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
