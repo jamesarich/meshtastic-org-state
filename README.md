@@ -47,5 +47,10 @@ on the list.
 
 `skills/meshtastic-org-state/` is an agent skill for reading these files: a
 reader script that checks the snapshot's age and schema, the rules for using
-what it returns, and a field reference. Copy the folder into your agent's
-skills directory.
+what it returns, and a field reference. Each run publishes it beside the
+data, as files under `skill/meshtastic-org-state/` and as one archive:
+
+```bash
+curl -sLO https://jamesarich.github.io/meshtastic-org-state/skill/meshtastic-org-state.skill
+unzip meshtastic-org-state.skill -d ~/.claude/skills/
+```
