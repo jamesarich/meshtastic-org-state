@@ -146,7 +146,8 @@ def ci_pending(raw):
     default = ((raw.get("meta") or {}).get("defaultBranchRef") or {}).get("target")
     # a fork PR with no rollup may be waiting for a maintainer to approve its run; approval moves no timestamp
     waiting = any(pr.get("isCrossRepository") and not state(c) for pr, c in zip(prs, heads))
-    return waiting or any(state(c) in ("PENDING", "EXPECTED") for c in heads + [default])
+    unsettled = any(pr.get("mergeStateStatus") == "UNKNOWN" for pr in prs)  # GitHub had not worked it out yet
+    return waiting or unsettled or any(state(c) in ("PENDING", "EXPECTED") for c in heads + [default])
 
 
 def carry_hours(name, pending):
@@ -260,6 +261,33 @@ def branch_rules(token, owner, name, branch):
     return out
 
 
+MERGE_STATES = """
+query($owner:String!,$name:String!,$cursor:String){
+  rateLimit{cost remaining limit}
+  repository(owner:$owner,name:$name){
+    pullRequests(states:OPEN,first:100,after:$cursor){
+      totalCount pageInfo{hasNextPage endCursor} nodes{number mergeStateStatus}}
+  }
+}"""
+SETTLE_SECONDS = 5
+
+
+def settle_merge_states(token, owner, name, prs, budget, wait=time.sleep):
+    """GitHub works out a merge state only once it is asked, and answers UNKNOWN meanwhile: ask those again.
+
+    Returns how many are still unknown.
+    """
+    if not any(pr["mergeStateStatus"] == "UNKNOWN" for pr in prs):
+        return 0
+    wait(SETTLE_SECONDS)
+    fresh, _, _ = paged(token, MERGE_STATES, owner, name, "pullRequests", budget)
+    known = {n["number"]: n["mergeStateStatus"] for n in fresh if n["mergeStateStatus"] != "UNKNOWN"}
+    for pr in prs:
+        if pr["mergeStateStatus"] == "UNKNOWN" and pr["number"] in known:
+            pr["mergeStateStatus"] = known[pr["number"]]
+    return sum(pr["mergeStateStatus"] == "UNKNOWN" for pr in prs)
+
+
 def dump_repo(token, owner, name, budget, cutoff, files=(), trees=()):
     meta, errs = gql(token, REPO_META, {"owner": owner, "name": name}, budget)
     repo = meta["repository"]
@@ -273,6 +301,7 @@ def dump_repo(token, owner, name, budget, cutoff, files=(), trees=()):
     rules = branch_rules(token, owner, name, default["name"]) if default else None
     prs, pr_total, e1 = paged(token, OPEN_PRS, owner, name, "pullRequests", budget)
     issues, issue_total, e2 = paged(token, OPEN_ISSUES, owner, name, "issues", budget)
+    settle_merge_states(token, owner, name, prs, budget)  # after the issues, to give GitHub time
     closed, _, e3 = paged(token, CLOSED_PRS, owner, name, "pullRequests", budget,
                           keep=lambda n: n["updatedAt"] >= cutoff)
     return {

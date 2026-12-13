@@ -293,7 +293,8 @@ def pr_item(pr, mergers, repo, listed=(), now=None, merged=(), looked=None):
     item["ft"] = first_time(pr, item["who"], merged, looked, mergers)
     item["q"] = quiet_days(pr, events, now) if now else None
     partial = [k for k, flag in (("th", threads_partial), ("paths", paths_partial),
-                                 ("ci", suites_partial(pr)), ("hr", item["hr"] is None)) if flag]
+                                 ("ci", suites_partial(pr)), ("hr", item["hr"] is None),
+                                 ("ms", pr["mergeStateStatus"] == "UNKNOWN")) if flag]
     if partial:
         item["partial"] = partial
     return item
@@ -528,6 +529,7 @@ def repo_health(raw, prs, issues, wait, limits, released):
         "stale": {move: sum(p["mv"] == move for p in stale) for move in MOVES},
         "staleIssues": sum(i["q"] > limits["issue"] for i in issues),
         "untriaged": sum(i["ut"] is True for i in issues), "untriagedUnknown": sum(i["ut"] is None for i in issues),
+        "mergeStateUnknown": sum(p["ms"] == "UNKNOWN" for p in live),
         "firstTimeWaiting": sum(p["ft"] == "waiting" for p in live),
         "firstTimeUnknown": sum(p["ft"] is None for p in live),
         "sinceRelease": released[:10],
@@ -559,6 +561,7 @@ def health_doc(docs, health, candidates, flow, now):
         "closeOnOtherBranch": len(candidates) - len(shipped),
         "reviewUnknown": sum(h["reviewUnknown"] for h in health.values()),
         "untriagedUnknown": sum(h["untriagedUnknown"] for h in health.values()),
+        "mergeStateUnknown": sum(h["mergeStateUnknown"] for h in health.values()),
         "firstTimeWaiting": len(first), "firstTimeUnknown": sum(h["firstTimeUnknown"] for h in health.values()),
         "ciQueueRepos": len(queue) if queue else None,
         "defaultBranchUnknown": sum(h["ci"]["default"] is None for n, h in health.items() if docs[n]["prs"]),
@@ -725,7 +728,10 @@ def state_md(index, queues, prev):
     lines += ["", "## Health", "",
               f"- open PRs from people that no person but the author has reviewed: {health['needsReview']}"
               f" ({health['reviewUnknown']} more unknown)",
-              f"- PRs quiet for more than {STALE_DAYS['pr']} days: {health['stale']}, waiting on: {moves}",
+              f"- PRs quiet for more than {STALE_DAYS['pr']} days: {health['stale']}, waiting on: {moves}"
+              + (f". GitHub had no merge state for {health['mergeStateUnknown']} open PRs, so conflicts among "
+                 "them are not counted as the author's move and none can be a land-now candidate"
+                 if health["mergeStateUnknown"] else ""),
               f"- reports since each repo's last release that no maintainer has touched: {health['untriaged']}"
               f" ({health['untriagedUnknown']} more unknown)",
               f"- first PRs to a repo that no maintainer has answered: {health['firstTimeWaiting']}"

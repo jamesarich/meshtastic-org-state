@@ -32,7 +32,8 @@
     "ciQueueRepos",
     "defaultBranchUnknown",
     "firstTimeWaiting",
-    "firstTimeUnknown"
+    "firstTimeUnknown",
+    "mergeStateUnknown"
    ],
    "properties": {
     "needsReview": {

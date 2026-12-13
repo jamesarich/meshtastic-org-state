@@ -78,5 +78,36 @@ class Carry(unittest.TestCase):
             dump.gql = real
 
 
+class SettleMergeStates(unittest.TestCase):
+    def settle(self, prs, answers):
+        asked, waits = [], []
+
+        def paged(token, query, owner, name, key, budget):
+            asked.append(query)
+            return [{"number": n, "mergeStateStatus": s} for n, s in answers.items()], len(answers), []
+        real, dump.paged = dump.paged, paged
+        self.addCleanup(setattr, dump, "paged", real)
+        left = dump.settle_merge_states("t", "o", "r", prs, None, wait=waits.append)
+        return left, asked, waits
+
+    def test_states_github_had_not_worked_out_are_asked_for_again_after_a_pause(self):
+        prs = [{"number": 1, "mergeStateStatus": "UNKNOWN"}, {"number": 2, "mergeStateStatus": "CLEAN"},
+               {"number": 3, "mergeStateStatus": "UNKNOWN"}]
+        left, asked, waits = self.settle(prs, {1: "DIRTY", 2: "BLOCKED", 3: "UNKNOWN"})
+        self.assertEqual([p["mergeStateStatus"] for p in prs], ["DIRTY", "CLEAN", "UNKNOWN"])
+        self.assertEqual((left, len(asked), waits), (1, 1, [dump.SETTLE_SECONDS]))
+
+    def test_a_repo_with_every_state_known_costs_no_second_ask(self):
+        left, asked, waits = self.settle([{"number": 1, "mergeStateStatus": "CLEAN"}], {})
+        self.assertEqual((left, asked, waits), (0, [], []))
+
+    def test_a_repo_left_with_an_unknown_merge_state_is_read_again_within_the_hour(self):
+        raw = {"openPullRequests": [{"mergeStateStatus": "UNKNOWN", "isCrossRepository": False, "commits": {"nodes": [
+            {"commit": {"statusCheckRollup": {"state": "SUCCESS"}}}]}}], "meta": {}}
+        self.assertTrue(dump.ci_pending(raw))
+        raw["openPullRequests"][0]["mergeStateStatus"] = "CLEAN"
+        self.assertFalse(dump.ci_pending(raw))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -32,6 +32,20 @@ class HumanReview(unittest.TestCase):
         self.assertIs(item(reviews=[], seen=[review("COMMENTED", author=None)])["hr"], False)
 
 
+class MergeStateUnknown(unittest.TestCase):
+    def test_a_pr_github_gave_no_merge_state_for_is_flagged_and_cannot_be_a_candidate(self):
+        got = item(mergeStateStatus="UNKNOWN")
+        self.assertIn("ms", got["partial"])
+        self.assertEqual(got["land"], "unknown")
+        self.assertNotIn("ms", item().get("partial", []))
+
+    def test_the_digest_warns_when_merge_states_are_missing_and_is_silent_when_none_are(self):
+        files = helpers.built({"x": raw("x", prs=[pull(mergeStateStatus="UNKNOWN"), pull(number=2)])})
+        self.assertEqual(json.loads(files["state/health.json"])["totals"]["mergeStateUnknown"], 1)
+        self.assertIn("GitHub had no merge state for 1 open PRs", files["STATE.md"])
+        self.assertNotIn("no merge state", helpers.built({"x": raw("x", prs=[pull()])})["STATE.md"])
+
+
 class WhoseMove(unittest.TestCase):
     def test_a_fork_pr_whose_ci_needs_approval_waits_on_a_maintainer(self):
         got = item(isCrossRepository=True, suites=[helpers.suite("ACTION_REQUIRED")], ci=None, reviews=[])
