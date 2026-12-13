@@ -384,12 +384,14 @@ def protobufs_doc(flow):
     """Free numbers on the default branch, what open PRs claim, and where two PRs want the same number."""
     data = flow.get("protobufs")
     if not data:
-        return {"available": False, "nextFree": {}, "claims": [], "collisions": [], "newScopes": {}, "unread": []}
+        return {"available": False, "nextFree": {}, "used": {}, "claims": [], "collisions": [], "newScopes": {},
+                "unread": []}
     claims = [{"pr": int(pr), "scope": row["scope"], "n": row["number"], "taken": bool(row["taken"]),
                "untrusted": {"name": clean_text(row["name"], 40)}}
               for pr, rows in data["claims"].items() for row in rows if safe_scope(row["scope"])]
     return {"available": True,
             "nextFree": {k: v for k, v in data["nextFree"].items() if safe_scope(k)},
+            "used": {k: [[int(a), int(b)] for a, b in v] for k, v in data.get("used", {}).items() if safe_scope(k)},
             "claims": claims,
             "collisions": [{"scope": c["scope"], "n": c["number"], "prs": c["prs"], "names": c["names"]}
                            for c in data["collisions"] if safe_scope(c["scope"])],
@@ -672,7 +674,8 @@ Before pushing to a pull request, check that pull request live; this is as old a
 
 - STATE.md: one-page digest. Releases, pins, queue counts, one line per repo.
 - state/index.json: per repo readAt (when that repo was last read; unchanged repos are re-read every 6 hours), working rules, default-branch CI, latest releases, counts, outsider wait; pins; channels; file paths.
-- state/protobufs.json: next free number per message and enum, numbers open PRs claim (taken means the
+- state/protobufs.json: next free number per message and enum (one past the highest, so not a gap), `used`
+  ranges on the default branch for scopes open PRs touch, numbers open PRs claim (taken means the
   default branch has since used that number), and numbers two open PRs both want.
 - state/changes.json: protobufs PRs with the PRs in other repos that reference them, open alignment topics
   per platform, and the firmware release line (PRs merged to the default branch but not on the release branch).

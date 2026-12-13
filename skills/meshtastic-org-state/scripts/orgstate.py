@@ -140,6 +140,7 @@ def main(argv=None):
                 raise SystemExit(f"no scope {args.scope!r}. Close matches: {', '.join(near) or 'none'}")
             print(json.dumps({
                 "scope": args.scope, "nextFree": proto["nextFree"][args.scope],
+                "usedOnDefaultBranch": proto.get("used", {}).get(args.scope, "not published: no open PR touches this scope"),
                 "claims": [c for c in proto["claims"] if c["scope"] == args.scope],
                 "collisions": [c for c in proto["collisions"] if c["scope"] == args.scope],
                 "unreadPRs": proto["unread"]}, indent=1))

@@ -63,6 +63,10 @@ class ProtoParser(unittest.TestCase):
         self.assertEqual(scope["reserved"], [(-5, -1)])
         self.assertTrue(flow.is_used(scope, -3))
 
+    def test_used_numbers_and_reservations_merge_into_runs(self):
+        scope = flow.parse_proto("message M { reserved 3, 10 to 12; int32 a = 1; int32 b = 2; int32 c = 9; int32 d = 20; }")["M"]
+        self.assertEqual(flow.used_ranges(scope), [[1, 3], [9, 12], [20, 20]])
+
     def test_a_huge_reserved_range_is_not_expanded(self):
         scope = flow.parse_proto("message M { reserved 1 to 536870911; }")["M"]
         self.assertEqual((scope["numbers"], scope["reserved"]), ({}, [(1, 536870911)]))

@@ -135,6 +135,18 @@ def next_free(master):
     return out
 
 
+def used_ranges(scope):
+    """Every number a scope uses or reserves, as sorted [low, high] runs."""
+    spans = sorted([(n, n) for n in scope["numbers"]] + list(scope["reserved"]))
+    out = []
+    for low, high in spans:
+        if out and low <= out[-1][1] + 1:
+            out[-1][1] = max(out[-1][1], high)
+        else:
+            out.append([low, high])
+    return out
+
+
 def claims(base, head, master):
     """Numbers a PR adds over its merge base that master does not already carry under that name.
 
@@ -283,7 +295,9 @@ def protobuf_numbers(token, raw, budget):
             by_pr[pr["number"]] = rows
         if added:
             new_scopes[pr["number"]] = added
+    wanted = {row["scope"] for rows in by_pr.values() for row in rows}
     return {"files": len(texts), "nextFree": next_free(master),
+            "used": {name: used_ranges(master[name]) for name in sorted(wanted)},
             "claims": {str(k): v for k, v in sorted(by_pr.items())},
             "newScopes": {str(k): v for k, v in sorted(new_scopes.items())},
             "collisions": collisions(by_pr), "unread": unread}

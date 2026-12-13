@@ -69,7 +69,8 @@ Queue lists in `health.json` hold the 40 oldest rows; `totals` counts all of the
 
 ## `state/protobufs.json`
 
-- `nextFree.<Scope>`: one past the highest number used or reserved on the default branch; null when an open-ended reservation leaves nothing above. Scopes are dotted (`Config.LoRaConfig.RegionCode`).
+- `nextFree.<Scope>`: one past the highest number used or reserved on the default branch; null when an open-ended reservation leaves nothing above. Scopes are dotted (`Config.LoRaConfig.RegionCode`). It is the right answer for a message's next field. It is the wrong answer for an enum with numbering conventions: `PortNum` keeps 256 to 511 for private apps, so its `nextFree` of 512 is not a number to take.
+- `used.<Scope>`: `[low, high]` runs the default branch uses or reserves, published for scopes an open PR touches. For an enum, pick from a gap in `used` that no open claim wants, inside the range the `.proto` file's own comments assign to your kind of entry; read that file before recommending a number.
 - `claims[]`: `pr`, `scope`, `n`, `taken` (the default branch has since used or reserved that number, so the PR must renumber), `untrusted.name`. A claim is a number the PR adds over its merge base.
 - `collisions[]`: `scope`, `n`, `prs` (two or more open PRs giving that number different names).
 - `unread[]`: open PRs whose proto files could not be read; their claims are missing, so "no collision" is not proven for them.

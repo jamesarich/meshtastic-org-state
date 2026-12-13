@@ -9,7 +9,8 @@
   "claims",
   "collisions",
   "newScopes",
-  "unread"
+  "unread",
+  "used"
  ],
  "properties": {
   "available": {
@@ -67,6 +68,18 @@
       "items": {
        "type": "integer"
       }
+     }
+    }
+   }
+  },
+  "used": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "integer"
      }
     }
    }

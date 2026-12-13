@@ -32,13 +32,13 @@ Repo names are GitHub's (`Meshtastic-Android`, `Meshtastic-Apple`, `python`, `me
 | Question | Where |
 |---|---|
 | Overall picture, counts, a line per repo | `digest` |
-| What can merge now | `queue landNow`; `landUnknown` passes every visible check but needs a live look |
+| What can merge now | `queue landNow`: already means approved at the current head by someone with merge evidence, checks green, no open threads, merge state clean. `landUnknown` passes every visible check but needs a live look |
 | What one PR is waiting on | `pr <repo> <n>`: `mv` is whose move, `rv` review, `ci`, `ms` merge state, `th` open threads |
 | Something for me to review | `prs <repo> --where hr=false --where draft=false`, or `queue needsReview` |
 | Fork PRs whose CI a maintainer must approve | `queue awaitingCi` |
 | How a repo merges: default branch, queue, required checks, merge methods | `repo <name>` → `rules` |
 | Which branch a firmware fix should target; what is on `develop` but not the release branch | `get state/changes.json` → `firmwareLine` |
-| Is a protobuf number free; who else wants it | `proto <Scope>` |
+| Is a protobuf number free; who else wants it | `proto <Scope>`: check `usedOnDefaultBranch` and `claims`; `nextFree` suits message fields, not enums with reserved ranges |
 | A protobufs change and the PRs that follow it in other repos | `get state/changes.json` → `wire` |
 | What protobufs version each client carries | `get state/index.json` → `pins` |
 | Latest releases and store versions | `get state/index.json` → `channels`, `repos.<name>.release` |
