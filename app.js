@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var ORG = "https://github.com/meshtastic/";
-  var STALE_HOURS = 12;
+  var STALE_HOURS = 3;
   var platforms = {};
 
   function el(tag, cls, text) {
@@ -83,7 +83,7 @@
   function warn(text) { return add(el("span", "nw"), el("span", "ms warn", "warning"), el("span", null, text)); }
 
   function overview(index) {
-    var root = document.getElementById("overview"), t = index.totals, names = Object.keys(index.repos);
+    var root = document.getElementById("view-overview"), t = index.totals, names = Object.keys(index.repos);
     add(root, add(el("div", "tiles"),
       tile("Open pull requests", t.prs, t.drafts + " drafts, " + t.outsiderPrs + " from outside contributors"),
       tile("Open issues", t.issues, names.length + " public repos"),
@@ -131,11 +131,14 @@
       var checks = r.requiredChecks;
       return [repoName(n), c.prs, c.issues, c.drafts, c.outsiderPrs,
         e.ci === "FAILURE" || e.ci === "ERROR" ? warn("failing") : e.ci ? e.ci.toLowerCase() : "none",
-        r.defaultBranch, add(el("span", "nw"), el("span", null, r.merge.join(", "))), r.mergeQueue === true ? "yes" : "unknown", checks];
+        [r.defaultBranch, r.merge.length === 3 ? "any merge method" : r.merge.join(" or "),
+          r.mergeQueue === true ? "merge queue" : null,
+          checks === "unknown" ? null : checks + (checks === 1 ? " required check" : " required checks")]
+          .filter(Boolean).join(" · ")];
     });
     add(root, panel("Repos", "Open items and working rules as an outside reader sees them. Unknown means not visible to the collector, not absent.",
-      table([{ t: "Repo" }, { t: "PRs", num: 1 }, { t: "Issues", num: 1 }, { t: "Drafts", num: 1 }, { t: "Outside PRs", num: 1 },
-        { t: "Default CI" }, { t: "Branch", mono: 1 }, { t: "Merge" }, { t: "Queue" }, { t: "Checks", num: 1 }], rows)));
+      table([{ t: "Repo" }, { t: "PRs", num: 1 }, { t: "Issues", num: 1 }, { t: "Drafts", num: 1 }, { t: "Outside", num: 1 },
+        { t: "Default CI" }, { t: "Working rules" }], rows)));
   }
 
   function itemTable(rows, limit) {
@@ -151,7 +154,7 @@
   }
 
   function queues(index, q) {
-    var root = document.getElementById("queues");
+    var root = document.getElementById("view-queues");
     add(root, add(el("div", "cols"),
       panel("Land-now candidates (" + q.landNow.length + ")",
         "Approved at the current head, mergeable, checks green, no unresolved threads. Check the pull request live before acting.",
@@ -178,7 +181,7 @@
 
   function show() {
     var view = location.hash === "#queues" ? "queues" : "overview";
-    ["overview", "queues"].forEach(function (v) { document.getElementById(v).hidden = v !== view; });
+    ["overview", "queues"].forEach(function (v) { document.getElementById("view-" + v).hidden = v !== view; });
     document.querySelectorAll("nav a[data-view]").forEach(function (a) {
       a.className = a.getAttribute("data-view") === view ? "on" : "";
     });
