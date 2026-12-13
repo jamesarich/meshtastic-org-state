@@ -265,7 +265,7 @@ MERGE_STATES = """
 query($owner:String!,$name:String!,$cursor:String){
   rateLimit{cost remaining limit}
   repository(owner:$owner,name:$name){
-    pullRequests(states:OPEN,first:100,after:$cursor){
+    pullRequests(states:OPEN,first:25,after:$cursor){
       totalCount pageInfo{hasNextPage endCursor} nodes{number mergeStateStatus}}
   }
 }"""
@@ -280,7 +280,10 @@ def settle_merge_states(token, owner, name, prs, budget, wait=time.sleep):
     if not any(pr["mergeStateStatus"] == "UNKNOWN" for pr in prs):
         return 0
     wait(SETTLE_SECONDS)
-    fresh, _, _ = paged(token, MERGE_STATES, owner, name, "pullRequests", budget)
+    try:  # small pages: working out many merge states in one request can time out on GitHub's side
+        fresh, _, _ = paged(token, MERGE_STATES, owner, name, "pullRequests", budget)
+    except RuntimeError:
+        fresh = []  # the states stay unknown and flagged; the rest of the repo is still good
     known = {n["number"]: n["mergeStateStatus"] for n in fresh if n["mergeStateStatus"] != "UNKNOWN"}
     for pr in prs:
         if pr["mergeStateStatus"] == "UNKNOWN" and pr["number"] in known:

@@ -97,6 +97,14 @@ class SettleMergeStates(unittest.TestCase):
         self.assertEqual([p["mergeStateStatus"] for p in prs], ["DIRTY", "CLEAN", "UNKNOWN"])
         self.assertEqual((left, len(asked), waits), (1, 1, [dump.SETTLE_SECONDS]))
 
+    def test_a_second_ask_that_fails_leaves_the_states_unknown_and_the_repo_readable(self):
+        def paged(*args, **kwargs):
+            raise RuntimeError("request failed: HTTP Error 502: Bad Gateway")
+        real, dump.paged = dump.paged, paged
+        self.addCleanup(setattr, dump, "paged", real)
+        prs = [{"number": 1, "mergeStateStatus": "UNKNOWN"}]
+        self.assertEqual(dump.settle_merge_states("t", "o", "r", prs, None, wait=lambda s: None), 1)
+
     def test_a_repo_with_every_state_known_costs_no_second_ask(self):
         left, asked, waits = self.settle([{"number": 1, "mergeStateStatus": "CLEAN"}], {})
         self.assertEqual((left, asked, waits), (0, [], []))
