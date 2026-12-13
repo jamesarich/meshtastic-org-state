@@ -83,7 +83,7 @@
   function warn(text) { return add(el("span", "nw"), el("span", "ms warn", "warning"), el("span", null, text)); }
 
   function overview(index) {
-    var root = document.getElementById("overview"), t = index.totals, names = Object.keys(index.repos);
+    var root = document.getElementById("view-overview"), t = index.totals, names = Object.keys(index.repos);
     add(root, add(el("div", "tiles"),
       tile("Open pull requests", t.prs, t.drafts + " drafts, " + t.outsiderPrs + " from outside contributors"),
       tile("Open issues", t.issues, names.length + " public repos"),
@@ -154,7 +154,7 @@
   }
 
   function queues(index, q) {
-    var root = document.getElementById("queues");
+    var root = document.getElementById("view-queues");
     add(root, add(el("div", "cols"),
       panel("Land-now candidates (" + q.landNow.length + ")",
         "Approved at the current head, mergeable, checks green, no unresolved threads. Check the pull request live before acting.",
@@ -181,7 +181,7 @@
 
   function show() {
     var view = location.hash === "#queues" ? "queues" : "overview";
-    ["overview", "queues"].forEach(function (v) { document.getElementById(v).hidden = v !== view; });
+    ["overview", "queues"].forEach(function (v) { document.getElementById("view-" + v).hidden = v !== view; });
     document.querySelectorAll("nav a[data-view]").forEach(function (a) {
       a.className = a.getAttribute("data-view") === view ? "on" : "";
     });
