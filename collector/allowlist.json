@@ -1,0 +1,238 @@
+{
+ "org": "meshtastic",
+ "repos": [
+  {
+   "name": "3d-assets"
+  },
+  {
+   "name": "ATAK-Plugin"
+  },
+  {
+   "name": "Adafruit_nRF52_Arduino"
+  },
+  {
+   "name": "Crypto"
+  },
+  {
+   "name": "GxEPD2"
+  },
+  {
+   "name": "MQTTastic-Client-KMP"
+  },
+  {
+   "name": "Meshtastic-Android",
+   "sources": [
+    "pins",
+    "releases"
+   ]
+  },
+  {
+   "name": "Meshtastic-Apple",
+   "sources": [
+    "pins",
+    "releases"
+   ]
+  },
+  {
+   "name": "Meshtastic-arduino"
+  },
+  {
+   "name": "Meshtasticator"
+  },
+  {
+   "name": "RAK13800-W5100S"
+  },
+  {
+   "name": "TAKPacket-SDK"
+  },
+  {
+   "name": "antenna-reports"
+  },
+  {
+   "name": "api",
+   "sources": [
+    "releases"
+   ]
+  },
+  {
+   "name": "arduino-fsm"
+  },
+  {
+   "name": "burntastic"
+  },
+  {
+   "name": "c-sharp"
+  },
+  {
+   "name": "ch341eeprom"
+  },
+  {
+   "name": "design"
+  },
+  {
+   "name": "device-ui"
+  },
+  {
+   "name": "enclosures"
+  },
+  {
+   "name": "esp32-unified-ota"
+  },
+  {
+   "name": "esp32_https_server"
+  },
+  {
+   "name": "examples"
+  },
+  {
+   "name": "firmware",
+   "sources": [
+    "pins",
+    "releases"
+   ]
+  },
+  {
+   "name": "firmware-ota"
+  },
+  {
+   "name": "firmware-ota-wifi"
+  },
+  {
+   "name": "flathub-submission"
+  },
+  {
+   "name": "framework-portduino"
+  },
+  {
+   "name": "gh-action-firmware"
+  },
+  {
+   "name": "gh-runners"
+  },
+  {
+   "name": "gradle-flatpak-sources"
+  },
+  {
+   "name": "home-assistant"
+  },
+  {
+   "name": "i2c-sensor"
+  },
+  {
+   "name": "indicator_rp2040"
+  },
+  {
+   "name": "kzstd"
+  },
+  {
+   "name": "labeltastic"
+  },
+  {
+   "name": "map"
+  },
+  {
+   "name": "meshTestic"
+  },
+  {
+   "name": "meshtastic",
+   "sources": [
+    "pins"
+   ]
+  },
+  {
+   "name": "meshtastic-aether"
+  },
+  {
+   "name": "meshtastic-backend"
+  },
+  {
+   "name": "meshtastic-bot"
+  },
+  {
+   "name": "meshtastic-mcp"
+  },
+  {
+   "name": "meshtastic-sdk"
+  },
+  {
+   "name": "meshtastic-site-planner"
+  },
+  {
+   "name": "meshtasticd-wasm-node"
+  },
+  {
+   "name": "mqtt"
+  },
+  {
+   "name": "mqtt-converter"
+  },
+  {
+   "name": "nRF52_Bootloader"
+  },
+  {
+   "name": "nRF54_Bootloader"
+  },
+  {
+   "name": "network-management-client"
+  },
+  {
+   "name": "node-red-contrib-meshtastic"
+  },
+  {
+   "name": "nrf52_factory_erase"
+  },
+  {
+   "name": "openwrt"
+  },
+  {
+   "name": "platform-nordicnrf54"
+  },
+  {
+   "name": "pluginmeshtastic"
+  },
+  {
+   "name": "protobufs",
+   "sources": [
+    "releases"
+   ]
+  },
+  {
+   "name": "python",
+   "sources": [
+    "pins",
+    "releases"
+   ]
+  },
+  {
+   "name": "rfcs"
+  },
+  {
+   "name": "rpi-rgb-led-matrix"
+  },
+  {
+   "name": "rust"
+  },
+  {
+   "name": "st7789"
+  },
+  {
+   "name": "standalone-ui"
+  },
+  {
+   "name": "web",
+   "sources": [
+    "pins",
+    "releases"
+   ]
+  },
+  {
+   "name": "web-flasher"
+  },
+  {
+   "name": "web-flasher-events"
+  },
+  {
+   "name": "zephyr"
+  }
+ ]
+}

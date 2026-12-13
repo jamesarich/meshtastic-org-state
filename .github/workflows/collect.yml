@@ -1,0 +1,41 @@
+name: Collect
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dump raw state
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RAW_DIR: raw
+        run: python3 collector/dump.py
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo '### Dump report'
+            echo '```json'
+            python3 -c 'import json;r=json.load(open("raw/_report.json"));r.pop("perRepo");print(json.dumps(r,indent=1))'
+            echo '```'
+            du -sh raw | cut -f1 | sed 's/^/raw size: /'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw
+          path: raw
+          retention-days: 3
