@@ -13,16 +13,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests
+
   dump:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      RAW_DIR: raw
     steps:
       - uses: actions/checkout@v4
       - name: Dump raw state
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          RAW_DIR: raw
         run: python3 collector/dump.py
+      - name: Read pins
+        run: python3 collector/pins.py
+      - name: Read releases
+        if: always()
+        run: python3 collector/releases.py
       - name: Report
         if: always()
         run: |

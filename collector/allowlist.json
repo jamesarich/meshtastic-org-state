@@ -21,17 +21,12 @@
   },
   {
    "name": "Meshtastic-Android",
-   "sources": [
-    "pins",
-    "releases"
+   "files": [
+    "gradle/libs.versions.toml"
    ]
   },
   {
-   "name": "Meshtastic-Apple",
-   "sources": [
-    "pins",
-    "releases"
-   ]
+   "name": "Meshtastic-Apple"
   },
   {
    "name": "Meshtastic-arduino"
@@ -49,10 +44,7 @@
    "name": "antenna-reports"
   },
   {
-   "name": "api",
-   "sources": [
-    "releases"
-   ]
+   "name": "api"
   },
   {
    "name": "arduino-fsm"
@@ -86,9 +78,9 @@
   },
   {
    "name": "firmware",
-   "sources": [
-    "pins",
-    "releases"
+   "files": [
+    "platformio.ini",
+    "bin/web.version"
    ]
   },
   {
@@ -134,10 +126,7 @@
    "name": "meshTestic"
   },
   {
-   "name": "meshtastic",
-   "sources": [
-    "pins"
-   ]
+   "name": "meshtastic"
   },
   {
    "name": "meshtastic-aether"
@@ -191,17 +180,10 @@
    "name": "pluginmeshtastic"
   },
   {
-   "name": "protobufs",
-   "sources": [
-    "releases"
-   ]
+   "name": "protobufs"
   },
   {
-   "name": "python",
-   "sources": [
-    "pins",
-    "releases"
-   ]
+   "name": "python"
   },
   {
    "name": "rfcs"
@@ -220,9 +202,8 @@
   },
   {
    "name": "web",
-   "sources": [
-    "pins",
-    "releases"
+   "trees": [
+    "packages/protobufs/meshtastic"
    ]
   },
   {

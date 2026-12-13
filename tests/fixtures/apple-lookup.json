@@ -1,0 +1,11 @@
+{
+  "resultCount": 1,
+  "results": [
+    {
+      "bundleId": "gvh.MeshtasticClient",
+      "version": "2.7.30",
+      "currentVersionReleaseDate": "2026-11-27T17:32:49Z",
+      "trackName": "Meshtastic"
+    }
+  ]
+}

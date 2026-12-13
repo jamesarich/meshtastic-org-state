@@ -1,0 +1,105 @@
+{
+ "releases": {
+  "stable": [
+   {
+    "id": "v2.7.26.54e0d8d",
+    "title": "Meshtastic Firmware 2.7.26.54e0d8d Beta"
+   },
+   {
+    "id": "v2.7.15.567b8ea",
+    "title": "Meshtastic Firmware 2.7.15.567b8ea Beta"
+   }
+  ],
+  "alpha": [
+   {
+    "id": "v2.8.3.65961e2",
+    "title": "Meshtastic Firmware 2.8.3.65961e2 Alpha"
+   },
+   {
+    "id": "v2.8.2.d5f1619",
+    "title": "Meshtastic Firmware 2.8.2.d5f1619 Alpha"
+   },
+   {
+    "id": "v2.8.1.8e6a88d",
+    "title": "Meshtastic Firmware 2.8.1.8e6a88d Alpha"
+   },
+   {
+    "id": "v2.7.25.104df5f",
+    "title": "Meshtastic Firmware 2.7.25.104df5f Alpha"
+   },
+   {
+    "id": "v2.7.24.472b14c",
+    "title": "Meshtastic Firmware 2.7.24.472b14c Alpha"
+   },
+   {
+    "id": "v2.7.23.b246bcd",
+    "title": "Meshtastic Firmware 2.7.23.b246bcd Alpha"
+   },
+   {
+    "id": "v2.7.22.96dd647",
+    "title": "Meshtastic Firmware 2.7.22.96dd647 Alpha"
+   },
+   {
+    "id": "v2.7.21.1370b23",
+    "title": "Meshtastic Firmware 2.7.21.1370b23 Alpha"
+   },
+   {
+    "id": "v2.7.20.6658ec2",
+    "title": "Meshtastic Firmware 2.7.20.6658ec2 Alpha"
+   },
+   {
+    "id": "v2.7.19.bb3d6d5",
+    "title": "Meshtastic Firmware 2.7.19.bb3d6d5 Alpha"
+   },
+   {
+    "id": "v2.7.18.fb3bf78",
+    "title": "Meshtastic Firmware 2.7.18.fb3bf78 Alpha"
+   },
+   {
+    "id": "v2.7.17.9058cce",
+    "title": "Meshtastic Firmware 2.7.17.9058cce Alpha"
+   },
+   {
+    "id": "v2.7.16.a597230",
+    "title": "Meshtastic Firmware 2.7.16.a597230 Alpha"
+   },
+   {
+    "id": "v2.7.14.e959000",
+    "title": "Meshtastic Firmware 2.7.14.e959000 Alpha"
+   },
+   {
+    "id": "v2.7.13.597fa0b",
+    "title": "Meshtastic Firmware 2.7.13.597fa0b Alpha"
+   },
+   {
+    "id": "v2.7.11.ee68575",
+    "title": "Meshtastic Firmware 2.7.11.ee68575 Alpha"
+   },
+   {
+    "id": "v2.7.10.94d4bdf",
+    "title": "Meshtastic Firmware 2.7.10.94d4bdf Alpha"
+   },
+   {
+    "id": "v2.7.9.70724be",
+    "title": "Meshtastic Firmware 2.7.9.70724be Alpha"
+   },
+   {
+    "id": "v2.7.7.5ae4ff9",
+    "title": "Meshtastic Firmware 2.7.7.5ae4ff9 Alpha"
+   },
+   {
+    "id": "v2.7.6.834c3c5",
+    "title": "Meshtastic Firmware 2.7.6.834c3c5 Alpha"
+   },
+   {
+    "id": "v2.7.5.ddd1499",
+    "title": "Meshtastic Firmware 2.7.5.ddd1499 Alpha"
+   },
+   {
+    "id": "v2.7.4.c1f4f79",
+    "title": "Meshtastic Firmware 2.7.4.c1f4f79 Alpha"
+   }
+  ]
+ },
+ "pullRequests": []
+}

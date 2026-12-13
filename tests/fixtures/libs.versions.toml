@@ -1,0 +1,7 @@
+[versions]
+kotlin = "2.5.0"
+meshtastic-protobufs = "2.8.3"
+[libraries]
+meshtastic-protobufs = { module = "org.meshtastic:protobufs", version.ref = "meshtastic-protobufs" }
+[bundles]
+[plugins]

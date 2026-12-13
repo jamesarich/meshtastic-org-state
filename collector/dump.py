@@ -92,6 +92,14 @@ query($owner:String!,$name:String!){
   }
 }"""
 
+OBJECT = """
+query($owner:String!,$name:String!,$expr:String!){
+  rateLimit{cost remaining limit}
+  repository(owner:$owner,name:$name){
+    object(expression:$expr){__typename oid ... on Blob{text isTruncated}}
+  }
+}"""
+
 
 class Budget:
     def __init__(self):
@@ -146,7 +154,19 @@ def paged(token, query, owner, name, key, budget, keep=lambda n: True):
         cursor = conn["pageInfo"]["endCursor"]
 
 
-def dump_repo(token, owner, name, budget, cutoff):
+def read_object(token, owner, name, path, kind, budget):
+    data, _ = gql(token, OBJECT, {"owner": owner, "name": name, "expr": f"HEAD:{path}"}, budget)
+    obj = data["repository"]["object"]
+    if obj is None or obj["__typename"] != kind:
+        raise RuntimeError(f"{path} is not a {kind} at HEAD")
+    if kind == "Blob":
+        if obj["isTruncated"] or obj["text"] is None:
+            raise RuntimeError(f"{path} could not be read whole")
+        return obj["text"]
+    return obj["oid"]
+
+
+def dump_repo(token, owner, name, budget, cutoff, files=(), trees=()):
     meta, errs = gql(token, REPO_META, {"owner": owner, "name": name}, budget)
     repo = meta["repository"]
     if repo is None:
@@ -160,6 +180,8 @@ def dump_repo(token, owner, name, budget, cutoff):
     return {
         "repo": f"{owner}/{name}",
         "meta": repo,
+        "files": {p: read_object(token, owner, name, p, "Blob", budget) for p in files},
+        "trees": {p: read_object(token, owner, name, p, "Tree", budget) for p in trees},
         "openPullRequests": prs, "openPullRequestTotal": pr_total,
         "openIssues": issues, "openIssueTotal": issue_total,
         "recentlyClosedPullRequests": closed,
@@ -186,7 +208,8 @@ def main(argv):
             continue
         before, t0 = budget.cost, time.time()
         try:
-            raw = dump_repo(token, allow["org"], name, budget, cutoff)
+            raw = dump_repo(token, allow["org"], name, budget, cutoff,
+                            entry.get("files", ()), entry.get("trees", ()))
         except RuntimeError as err:
             failed.append({"repo": name, "error": str(err)[:300]})
             print(f"FAIL {name}: {err}", file=sys.stderr)
