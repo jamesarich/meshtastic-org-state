@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T21:49:31Z, generation 49168445932.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-13T21:58:21Z, generation 49169354516.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -28,7 +28,7 @@ Generated 2026-12-13T21:49:31Z, generation 49168445932.1, 68 public repos. Rebui
 
 - firmware 2.8: develop is 47 commits ahead, 34 merged PRs not on the branch, 13 backported, 0 open PRs target it, 18 commits since v2.8.3.65961e2
 - protobuf numbers: 11 wanted by more than one open PR, 13 claims on a number the default branch has since used, 0 open PRs unread. Free numbers: state/protobufs.json
-- wire changes with links in other repos: 21 open, 57 merged in 30 days. Alignment topics open: 27. Detail: state/changes.json
+- wire changes with links in other repos: 22 open, 57 merged in 30 days. Alignment topics open: 27. Detail: state/changes.json
 
 ## Queues
 
@@ -43,14 +43,14 @@ Generated 2026-12-13T21:49:31Z, generation 49168445932.1, 68 public repos. Rebui
 - PRs quiet for more than 30 days: 188, waiting on: author 96, reviewer 89, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 41 (0 more unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 3, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 7, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 228, 188, 114 (35d), failure
+- firmware: 229, 188, 114 (35d), failure
 - python: 36, 120, 28 (68d), failure
 - device-ui: 37, 45, 17 (87d), none
 - protobufs: 42, 15, 30 (140d), success
@@ -119,6 +119,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49167719294.1
+## Since generation 49168445932.1
 
-- open PRs: no change
+- open PRs: firmware +1
