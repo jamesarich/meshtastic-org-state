@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T21:10:20Z, generation 49164228822.1, 68 public repos. Rebuilt hourly; older than 3 hours is stale. Detail: state/index.json.
+Generated 2026-12-13T21:16:58Z, generation 49164835021.1, 68 public repos. Rebuilt hourly; older than 3 hours is stale. Detail: state/index.json.
 
 ## Releases
 
@@ -27,7 +27,7 @@ Generated 2026-12-13T21:10:20Z, generation 49164228822.1, 68 public repos. Rebui
 ## Flow
 
 - firmware 2.8: develop is 47 commits ahead, 34 merged PRs not on the branch, 13 backported, 0 open PRs target it, 18 commits since v2.8.3.65961e2
-- protobuf numbers: 10 wanted by more than one open PR, 47 claims on a number the default branch has since used. Free numbers: state/protobufs.json
+- protobuf numbers: 11 wanted by more than one open PR, 13 claims on a number the default branch has since used, 0 open PRs unread. Free numbers: state/protobufs.json
 - wire changes with links in other repos: 21 open, 57 merged in 30 days. Alignment topics open: 27. Detail: state/changes.json
 
 ## Queues
@@ -48,7 +48,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - network-management-client: 5, 45, 4 (404d), none
 - web: 9, 39, 2 (60d), success
 - web-flasher: 6, 39, 0, success
-- Meshtastic-Android: 6, 30, 2 (18d), pending
+- Meshtastic-Android: 5, 29, 2 (18d), pending
 - home-assistant: 3, 31, 3 (292d), success
 - design: 4, 29, 1 (138d), none
 - meshtastic: 18, 13, 6 (30d), success
@@ -110,6 +110,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49163510923.1
+## Since generation 49164228822.1
 
-- open PRs: no change
+- open PRs: Meshtastic-Android -1
