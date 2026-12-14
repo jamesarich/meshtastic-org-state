@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T16:18:27Z, generation 49332905872.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T16:33:32Z, generation 49336183296.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -35,33 +35,33 @@ Generated 2026-12-14T16:18:27Z, generation 49332905872.1, 68 public repos. Rebui
 
 - land-now candidates: 3 (firmware #12374 #12438 #12674)
 - land-now unknown: 3 (protobufs 2; firmware 1)
-- fork PRs awaiting CI approval: 91 (firmware 62; python 11; protobufs 4; meshtastic 4; device-ui 3; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
+- fork PRs awaiting CI approval: 92 (firmware 63; python 11; protobufs 4; meshtastic 4; device-ui 3; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2; GxEPD2 2)
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 287 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 289 (0 more unknown)
 - PRs quiet for more than 30 days: 186, waiting on: author 95, reviewer 88, merger 2, maintainer 1. GitHub had no merge state for 1 open PRs, so conflicts among them are not counted as the author's move and none can be a land-now candidate
-- reports since each repo's last release that no maintainer has touched: 38 (0 more unknown)
-- first PRs to a repo that no maintainer has answered: 95 (6 PRs unknown)
+- reports since each repo's last release that no maintainer has touched: 42 (0 more unknown)
+- first PRs to a repo that no maintainer has answered: 96 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 6, running 4; default branch failing in 4 repos (30 unknown): Meshtastic-Android, esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 5; default branch failing in 4 repos (30 unknown): Meshtastic-Android, esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 232, 188, 117 (34d), failure
+- firmware: 233, 191, 118 (33d), failure
 - python: 36, 120, 28 (69d), failure
 - device-ui: 37, 45, 17 (88d), none
 - protobufs: 42, 15, 30 (141d), success
 - network-management-client: 5, 45, 4 (405d), none
 - web: 6, 39, 2 (61d), success
 - web-flasher: 5, 39, 0, success
-- Meshtastic-Android: 9, 28, 1 (37d), failure
+- Meshtastic-Android: 10, 28, 1 (37d), failure
 - home-assistant: 3, 31, 3 (293d), success
-- design: 4, 29, 1 (138d), none
+- design: 4, 29, 1 (139d), none
 - meshtastic: 17, 11, 5 (26d), success
 - Meshtastic-arduino: 6, 16, 3 (574d), success
 - Meshtastic-Apple: 7, 14, 2 (79d), success
@@ -76,10 +76,10 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - esp32-unified-ota: 5, 5, 4 (70d), none
 - rfcs: 8, 1, 6 (1010d), none
 - api: 4, 3, 1 (154d), success
+- ATAK-Plugin: 0, 6, 0, none
 - meshtastic-sdk: 5, 1, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
 - 3d-assets: 4, 1, 0, none
-- ATAK-Plugin: 0, 5, 0, none
 - openwrt: 4, 1, 1 (87d), none
 - rust: 2, 3, 0, success
 - TAKPacket-SDK: 0, 4, 0, success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49329628051.1
+## Since generation 49332905872.1
 
-- open PRs: Meshtastic-Android +1
+- open PRs: Meshtastic-Android +1, firmware +1
