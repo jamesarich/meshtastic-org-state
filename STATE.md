@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T09:48:33Z, generation 49258040317.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T10:03:19Z, generation 49260733030.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -97,7 +97,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - Adafruit_nRF52_Arduino: 2, 0, 1 (56d), none
 - GxEPD2: 2, 0, 2 (112d), none
 - enclosures: 2, 0, 2 (511d), none
-- esp32_https_server: 2, 0, 1 (570d), failure
+- esp32_https_server: 2, 0, 1 (571d), failure
 - firmware-ota: 0, 2, 0, success
 - gh-action-firmware: 1, 1, 0, success
 - kzstd: 0, 2, 0, success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49252677777.1
+## Since generation 49258040317.1
 
 - open PRs: no change
