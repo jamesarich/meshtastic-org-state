@@ -13,7 +13,7 @@ import tarfile
 import urllib.request
 
 REPO = "jamesarich/meshtastic-org-state"
-PINNED = "a4db844bb258"
+PINNED = "d6c9d27d96a2"
 
 
 def freeze(target, commit=PINNED, now=None):
