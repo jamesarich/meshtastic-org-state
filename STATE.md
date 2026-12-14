@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T02:18:28Z, generation 49197464167.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T02:33:19Z, generation 49199182426.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -45,7 +45,7 @@ Generated 2026-12-14T02:18:28Z, generation 49197464167.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 39 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 93 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 13, running 0; default branch failing in 2 repos (30 unknown): esp32_https_server, python
+- workflow runs in the 12 busiest repos: queued 9, running 1; default branch failing in 2 repos (30 unknown): esp32_https_server, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -66,7 +66,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - Meshtastic-Apple: 8, 14, 2 (78d), success
 - Meshtastic-arduino: 6, 16, 3 (573d), success
 - framework-portduino: 5, 12, 2 (195d), none
-- nRF52_Bootloader: 6, 10, 1 (17d), success
+- nRF52_Bootloader: 6, 10, 1 (18d), success
 - Meshtasticator: 11, 3, 1 (226d), success
 - zephyr: 13, 0, 0, none
 - standalone-ui: 3, 9, 0, none
@@ -76,7 +76,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - esp32-unified-ota: 5, 5, 4 (70d), none
 - rfcs: 8, 1, 6 (1010d), none
 - api: 5, 3, 1 (153d), success
-- meshtastic-mcp: 4, 2, 0, success
 - meshtastic-sdk: 5, 1, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
 - 3d-assets: 4, 1, 0, none
@@ -88,6 +87,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - examples: 4, 0, 0, none
 - gh-runners: 4, 0, 2 (401d), none
 - map: 4, 0, 0, none
+- meshtastic-mcp: 2, 2, 0, pending
 - firmware-ota-wifi: 0, 3, 0, none
 - indicator_rp2040: 3, 0, 3 (64d), success
 - meshtastic-backend: 0, 3, 0, none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49195225251.1
+## Since generation 49197464167.1
 
-- open PRs: Meshtastic-Android +2, Meshtastic-Apple +1, TAKPacket-SDK +1, meshtastic-mcp +3
+- open PRs: meshtastic-mcp -2
