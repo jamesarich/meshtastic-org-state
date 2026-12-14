@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T10:03:19Z, generation 49260733030.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T10:18:20Z, generation 49263445459.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -60,7 +60,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - web: 9, 39, 2 (60d), success
 - web-flasher: 7, 40, 0, success
 - Meshtastic-Android: 6, 29, 2 (19d), success
-- home-assistant: 3, 31, 3 (292d), success
+- home-assistant: 3, 31, 3 (293d), success
 - design: 4, 29, 1 (138d), none
 - meshtastic: 16, 11, 4 (31d), success
 - Meshtastic-Apple: 8, 15, 2 (79d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49258040317.1
+## Since generation 49260733030.1
 
 - open PRs: no change
