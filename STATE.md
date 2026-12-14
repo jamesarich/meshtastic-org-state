@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T05:03:16Z, generation 49216533546.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T05:18:23Z, generation 49218352049.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -40,7 +40,7 @@ Generated 2026-12-14T05:03:16Z, generation 49216533546.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 282 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 283 (0 more unknown)
 - PRs quiet for more than 30 days: 187, waiting on: author 96, reviewer 88, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 39 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 93 (6 PRs unknown)
@@ -63,7 +63,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - home-assistant: 3, 31, 3 (292d), success
 - design: 4, 29, 1 (138d), none
 - meshtastic: 16, 11, 4 (31d), success
-- Meshtastic-Apple: 8, 14, 2 (79d), success
+- Meshtastic-Apple: 9, 15, 2 (79d), success
 - Meshtastic-arduino: 6, 16, 3 (573d), success
 - framework-portduino: 5, 12, 2 (195d), none
 - nRF52_Bootloader: 6, 10, 1 (18d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49214814251.1
+## Since generation 49216533546.1
 
-- open PRs: no change
+- open PRs: Meshtastic-Apple +1
