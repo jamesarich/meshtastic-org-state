@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T23:59:42Z, generation 49182039920.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T00:47:33Z, generation 49187334100.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -26,7 +26,7 @@ Generated 2026-12-13T23:59:42Z, generation 49182039920.1, 68 public repos. Rebui
 
 ## Flow
 
-- firmware 2.8: develop is 48 commits ahead, 35 merged PRs not on the branch, 13 backported, 0 open PRs target it, 18 commits since v2.8.3.65961e2
+- firmware 2.8: develop is 48 commits ahead, 34 merged PRs not on the branch, 14 backported, 0 open PRs target it, 19 commits since v2.8.3.65961e2
 - protobufs commits in firmware v2.8.3.65961e2 (alpha) that each client's production release lacks: Meshtastic-Android 12, Meshtastic-Apple 45, web 87, python 384
 - protobuf numbers: 11 wanted by more than one open PR, 13 claims on a number the default branch has since used, 0 open PRs unread. Free numbers: state/protobufs.json
 - wire changes with links in other repos: 22 open, 57 merged in 30 days. Alignment topics open: 27. Detail: state/changes.json
@@ -36,16 +36,16 @@ Generated 2026-12-13T23:59:42Z, generation 49182039920.1, 68 public repos. Rebui
 - land-now candidates: 2 (firmware #12374 #12438)
 - land-now unknown: 3 (protobufs 2; firmware 1)
 - fork PRs awaiting CI approval: 92 (firmware 63; python 11; protobufs 4; meshtastic 4; device-ui 3; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
-- fork PRs with no CI at head: 32 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; network-management-client 2; home-assistant 2; GxEPD2 2; RAK13800-W5100S 1)
+- fork PRs with no CI at head: 43 (firmware 8; rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2)
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 287 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 286 (0 more unknown)
 - PRs quiet for more than 30 days: 188, waiting on: author 96, reviewer 89, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 41 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 93 (7 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 10, running 0; default branch failing in 2 repos (30 unknown): esp32_https_server, python
+- workflow runs in the 12 busiest repos: queued 5, running 0; default branch failing in 2 repos (30 unknown): esp32_https_server, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -59,22 +59,22 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - network-management-client: 5, 45, 4 (405d), none
 - web: 9, 39, 2 (60d), success
 - web-flasher: 7, 40, 0, success
-- Meshtastic-Android: 6, 29, 2 (18d), success
+- Meshtastic-Android: 5, 29, 2 (18d), success
 - home-assistant: 3, 31, 3 (292d), success
 - design: 4, 29, 1 (138d), none
-- meshtastic: 18, 13, 6 (30d), success
+- meshtastic: 18, 13, 6 (31d), success
 - Meshtastic-arduino: 6, 16, 3 (573d), success
 - Meshtastic-Apple: 7, 14, 2 (78d), success
 - framework-portduino: 5, 12, 2 (195d), none
+- nRF52_Bootloader: 6, 10, 1 (17d), success
 - Meshtasticator: 11, 3, 1 (226d), success
-- nRF52_Bootloader: 4, 10, 1 (17d), success
 - zephyr: 13, 0, 0, none
 - standalone-ui: 3, 9, 0, none
 - meshtastic-site-planner: 6, 5, 1 (283d), success
 - node-red-contrib-meshtastic: 2, 9, 0, none
 - c-sharp: 2, 8, 2 (295d), none
 - esp32-unified-ota: 5, 5, 4 (69d), none
-- rfcs: 8, 1, 6 (1009d), none
+- rfcs: 8, 1, 6 (1010d), none
 - api: 5, 3, 1 (153d), success
 - meshtastic-sdk: 5, 1, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49179367253.1
+## Since generation 49182039920.1
 
-- open PRs: no change
+- open PRs: Meshtastic-Android -1, nRF52_Bootloader +2
