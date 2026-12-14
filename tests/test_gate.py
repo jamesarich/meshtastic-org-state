@@ -26,6 +26,10 @@ class Gate(unittest.TestCase):
     def test_a_complete_generation_passes(self):
         self.assertEqual(gate.check(built(raws()), allow("a", "b"), OK, SCHEMAS), [])
 
+    def test_a_pr_whose_merge_state_github_never_worked_out_passes(self):
+        files = built({"a": raw("a", prs=[pull(number=1, mergeStateStatus="UNKNOWN")]), "b": raw("b")})
+        self.assertEqual(gate.check(files, allow("a", "b"), OK, SCHEMAS), [])
+
     def test_a_repo_the_dump_reported_failed_blocks(self):
         report = {"failed": [{"repo": "b", "error": "timeout"}]}
         self.assertIn("dump failed for b", gate.check(built(raws()), allow("a", "b"), report, SCHEMAS))
