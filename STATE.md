@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T01:58:43Z, generation 49195225251.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T02:18:28Z, generation 49197464167.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -35,7 +35,7 @@ Generated 2026-12-14T01:58:43Z, generation 49195225251.1, 68 public repos. Rebui
 
 - land-now candidates: 2 (firmware #12374 #12438)
 - land-now unknown: 3 (protobufs 2; firmware 1)
-- fork PRs awaiting CI approval: 91 (firmware 63; python 11; protobufs 4; meshtastic 3; device-ui 3; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
+- fork PRs awaiting CI approval: 90 (firmware 62; python 11; protobufs 4; meshtastic 3; device-ui 3; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 43 (firmware 8; rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2)
 
 ## Health
@@ -45,26 +45,26 @@ Generated 2026-12-14T01:58:43Z, generation 49195225251.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 39 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 93 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 9, running 2; default branch failing in 2 repos (30 unknown): esp32_https_server, python
+- workflow runs in the 12 busiest repos: queued 13, running 0; default branch failing in 2 repos (30 unknown): esp32_https_server, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 229, 188, 114 (35d), success
+- firmware: 229, 188, 114 (35d), pending
 - python: 36, 120, 28 (68d), failure
 - device-ui: 37, 45, 17 (87d), none
 - protobufs: 42, 15, 30 (140d), success
 - network-management-client: 5, 45, 4 (405d), none
 - web: 9, 39, 2 (60d), success
 - web-flasher: 7, 40, 0, success
-- Meshtastic-Android: 5, 29, 2 (18d), success
+- Meshtastic-Android: 7, 29, 2 (18d), success
 - home-assistant: 3, 31, 3 (292d), success
 - design: 4, 29, 1 (138d), none
 - meshtastic: 16, 11, 4 (31d), success
+- Meshtastic-Apple: 8, 14, 2 (78d), success
 - Meshtastic-arduino: 6, 16, 3 (573d), success
-- Meshtastic-Apple: 7, 14, 2 (78d), success
 - framework-portduino: 5, 12, 2 (195d), none
 - nRF52_Bootloader: 6, 10, 1 (17d), success
 - Meshtasticator: 11, 3, 1 (226d), success
@@ -73,16 +73,17 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - meshtastic-site-planner: 6, 5, 1 (283d), success
 - node-red-contrib-meshtastic: 2, 9, 0, none
 - c-sharp: 2, 8, 2 (295d), none
-- esp32-unified-ota: 5, 5, 4 (69d), none
+- esp32-unified-ota: 5, 5, 4 (70d), none
 - rfcs: 8, 1, 6 (1010d), none
 - api: 5, 3, 1 (153d), success
+- meshtastic-mcp: 4, 2, 0, success
 - meshtastic-sdk: 5, 1, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
 - 3d-assets: 4, 1, 0, none
 - ATAK-Plugin: 0, 5, 0, none
+- TAKPacket-SDK: 1, 4, 0, success
 - openwrt: 4, 1, 1 (87d), none
 - rust: 2, 3, 0, success
-- TAKPacket-SDK: 0, 4, 0, success
 - antenna-reports: 0, 4, 0, none
 - examples: 4, 0, 0, none
 - gh-runners: 4, 0, 2 (401d), none
@@ -91,7 +92,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - indicator_rp2040: 3, 0, 3 (64d), success
 - meshtastic-backend: 0, 3, 0, none
 - meshtastic-bot: 0, 3, 0, success
-- meshtastic-mcp: 1, 2, 0, success
 - mqtt-converter: 3, 0, 0, none
 - web-flasher-events: 3, 0, 0, none
 - Adafruit_nRF52_Arduino: 2, 0, 1 (56d), none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49187334100.1
+## Since generation 49195225251.1
 
-- open PRs: firmware -1, meshtastic -2
+- open PRs: Meshtastic-Android +2, Meshtastic-Apple +1, TAKPacket-SDK +1, meshtastic-mcp +3
