@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T22:48:25Z, generation 49412553604.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T23:03:19Z, generation 49415228302.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -26,7 +26,7 @@ Generated 2026-12-14T22:48:25Z, generation 49412553604.1, 68 public repos. Rebui
 
 ## Flow
 
-- firmware 2.8: develop is 51 commits ahead, 36 merged PRs not on the branch, 15 backported, 0 open PRs target it, 20 commits since v2.8.3.65961e2
+- firmware 2.8: develop is 52 commits ahead, 37 merged PRs not on the branch, 15 backported, 0 open PRs target it, 20 commits since v2.8.3.65961e2
 - protobufs commits in firmware v2.8.3.65961e2 (alpha) that each client's production release lacks: Meshtastic-Android 12, Meshtastic-Apple 45, web 87, python 384
 - protobuf numbers: 11 wanted by more than one open PR, 13 claims on a number the default branch has since used, 0 open PRs unread. Free numbers: state/protobufs.json
 - wire changes with links in other repos: 23 open, 55 merged in 30 days. Alignment topics open: 27. Detail: state/changes.json
@@ -40,23 +40,23 @@ Generated 2026-12-14T22:48:25Z, generation 49412553604.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 290 (0 more unknown)
-- PRs quiet for more than 30 days: 185, waiting on: author 95, reviewer 87, merger 2, maintainer 1. GitHub had no merge state for 1 open PRs, so conflicts among them are not counted as the author's move and none can be a land-now candidate
+- open PRs from people that no person but the author has reviewed: 289 (0 more unknown)
+- PRs quiet for more than 30 days: 185, waiting on: author 95, reviewer 87, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 45 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 22, running 1; default branch failing in 2 repos (30 unknown): esp32_https_server, python
+- workflow runs in the 12 busiest repos: queued 23, running 0; default branch failing in 2 repos (30 unknown): esp32_https_server, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 233, 191, 119 (32d), pending
+- firmware: 232, 191, 119 (32d), pending
 - python: 36, 123, 28 (69d), failure
 - device-ui: 38, 45, 18 (84d), none
 - protobufs: 43, 15, 31 (141d), success
-- network-management-client: 5, 45, 4 (405d), none
+- network-management-client: 5, 45, 4 (406d), none
 - web: 6, 39, 2 (61d), success
 - web-flasher: 6, 39, 0, success
 - Meshtastic-Android: 9, 27, 1 (37d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49409810867.1
+## Since generation 49412553604.1
 
-- open PRs: Meshtastic-Android +2
+- open PRs: firmware -1
