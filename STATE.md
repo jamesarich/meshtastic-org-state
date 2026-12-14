@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T03:33:30Z, generation 49206097234.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T03:48:25Z, generation 49207818888.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -45,7 +45,7 @@ Generated 2026-12-14T03:33:30Z, generation 49206097234.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 39 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 93 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 3, running 3; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 4, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -59,7 +59,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - network-management-client: 5, 45, 4 (405d), none
 - web: 9, 39, 2 (60d), success
 - web-flasher: 7, 40, 0, success
-- Meshtastic-Android: 6, 29, 2 (19d), pending
+- Meshtastic-Android: 6, 29, 2 (19d), success
 - home-assistant: 3, 31, 3 (292d), success
 - design: 4, 29, 1 (138d), none
 - meshtastic: 16, 11, 4 (31d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49204359158.1
+## Since generation 49206097234.1
 
 - open PRs: no change
