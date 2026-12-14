@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-13T23:33:01Z, generation 49179367253.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-13T23:59:42Z, generation 49182039920.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -33,19 +33,19 @@ Generated 2026-12-13T23:33:01Z, generation 49179367253.1, 68 public repos. Rebui
 
 ## Queues
 
-- land-now candidates: 0
-- land-now unknown: 5 (firmware 3; protobufs 2)
+- land-now candidates: 2 (firmware #12374 #12438)
+- land-now unknown: 3 (protobufs 2; firmware 1)
 - fork PRs awaiting CI approval: 92 (firmware 63; python 11; protobufs 4; meshtastic 4; device-ui 3; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 32 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; network-management-client 2; home-assistant 2; GxEPD2 2; RAK13800-W5100S 1)
 
 ## Health
 
 - open PRs from people that no person but the author has reviewed: 287 (0 more unknown)
-- PRs quiet for more than 30 days: 188, waiting on: author 83, reviewer 102, merger 2, maintainer 1
+- PRs quiet for more than 30 days: 188, waiting on: author 96, reviewer 89, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 41 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 93 (7 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 11, running 1; default branch failing in 2 repos (30 unknown): esp32_https_server, python
+- workflow runs in the 12 busiest repos: queued 10, running 0; default branch failing in 2 repos (30 unknown): esp32_https_server, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -70,7 +70,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - nRF52_Bootloader: 4, 10, 1 (17d), success
 - zephyr: 13, 0, 0, none
 - standalone-ui: 3, 9, 0, none
-- meshtastic-site-planner: 6, 5, 1 (282d), success
+- meshtastic-site-planner: 6, 5, 1 (283d), success
 - node-red-contrib-meshtastic: 2, 9, 0, none
 - c-sharp: 2, 8, 2 (295d), none
 - esp32-unified-ota: 5, 5, 4 (69d), none
@@ -103,7 +103,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - kzstd: 0, 2, 0, success
 - labeltastic: 0, 2, 0, success
 - pluginmeshtastic: 0, 2, 0, none
-- Crypto: 1, 0, 1 (86d), none
+- Crypto: 1, 0, 1 (87d), none
 - MQTTastic-Client-KMP: 0, 1, 0, success
 - RAK13800-W5100S: 1, 0, 0, none
 - arduino-fsm: 1, 0, 0, none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49172800029.1
+## Since generation 49179367253.1
 
-- open PRs: firmware +1
+- open PRs: no change

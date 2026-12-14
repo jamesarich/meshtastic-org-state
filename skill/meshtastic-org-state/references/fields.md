@@ -47,6 +47,8 @@ All files carry `generation`, `generatedAt` and `schemaVersion`. Files from one 
 - Only releases with a version in the tag count. A rolling tag such as `snapshot` is not a release here.
 - `mergeTargets`: `[{base, n}]`, the four branches most merged PRs landed on in 30 days. Evidence of where the repo takes work, not a policy.
 
+`ms: "UNKNOWN"` means GitHub had not worked out the merge state when the repo was read; the PR then lists `ms` under `partial`. Such a PR cannot be a land-now candidate, and a conflict on it is not yet seen, so its `mv` may say `reviewer` where `author` is true. `health.totals.mergeStateUnknown` counts them; when it is large, do not quote whose-move counts without saying so.
+
 `ft` on an open PR: `waiting` is an author's first PR to the repo that nobody with merge evidence has commented on or reviewed; `answered` is a first PR someone has; `no` is not a first PR; `null` is unknown. First means the `first-contribution` label, or no merged PR by that author in the repo. The reply check reads the last five comments and the latest reviews, so a long thread with no maintainer in view is `null`.
 
 ## Queues and what each detector checks
