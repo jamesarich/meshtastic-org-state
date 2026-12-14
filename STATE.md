@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T11:48:17Z, generation 49279174608.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T12:03:17Z, generation 49281720848.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -41,7 +41,7 @@ Generated 2026-12-14T11:48:17Z, generation 49279174608.1, 68 public repos. Rebui
 ## Health
 
 - open PRs from people that no person but the author has reviewed: 284 (0 more unknown)
-- PRs quiet for more than 30 days: 186, waiting on: author 95, reviewer 88, merger 2, maintainer 1
+- PRs quiet for more than 30 days: 187, waiting on: author 96, reviewer 88, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 38 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 94 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49276622782.1
+## Since generation 49279174608.1
 
 - open PRs: no change
