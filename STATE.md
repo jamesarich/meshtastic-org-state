@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T22:18:27Z, generation 49406984871.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T22:33:17Z, generation 49409810867.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -26,7 +26,7 @@ Generated 2026-12-14T22:18:27Z, generation 49406984871.1, 68 public repos. Rebui
 
 ## Flow
 
-- firmware 2.8: develop is 50 commits ahead, 35 merged PRs not on the branch, 15 backported, 0 open PRs target it, 20 commits since v2.8.3.65961e2
+- firmware 2.8: develop is 51 commits ahead, 36 merged PRs not on the branch, 15 backported, 0 open PRs target it, 20 commits since v2.8.3.65961e2
 - protobufs commits in firmware v2.8.3.65961e2 (alpha) that each client's production release lacks: Meshtastic-Android 12, Meshtastic-Apple 45, web 87, python 384
 - protobuf numbers: 11 wanted by more than one open PR, 13 claims on a number the default branch has since used, 0 open PRs unread. Free numbers: state/protobufs.json
 - wire changes with links in other repos: 23 open, 55 merged in 30 days. Alignment topics open: 27. Detail: state/changes.json
@@ -35,33 +35,33 @@ Generated 2026-12-14T22:18:27Z, generation 49406984871.1, 68 public repos. Rebui
 
 - land-now candidates: 4 (firmware #12374 #12438 #12582 #12674)
 - land-now unknown: 3 (firmware 2; protobufs 1)
-- fork PRs awaiting CI approval: 93 (firmware 61; python 11; protobufs 5; meshtastic 5; device-ui 4; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
+- fork PRs awaiting CI approval: 91 (firmware 59; python 11; protobufs 5; meshtastic 5; device-ui 4; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2; GxEPD2 2)
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 286 (0 more unknown)
-- PRs quiet for more than 30 days: 184, waiting on: author 95, reviewer 86, merger 2, maintainer 1
+- open PRs from people that no person but the author has reviewed: 288 (0 more unknown)
+- PRs quiet for more than 30 days: 184, waiting on: author 95, reviewer 86, merger 2, maintainer 1. GitHub had no merge state for 1 open PRs, so conflicts among them are not counted as the author's move and none can be a land-now candidate
 - reports since each repo's last release that no maintainer has touched: 45 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 13, running 0; default branch failing in 2 repos (30 unknown): esp32_https_server, python
+- workflow runs in the 12 busiest repos: queued 18, running 1; default branch failing in 2 repos (30 unknown): esp32_https_server, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 234, 191, 119 (32d), pending
+- firmware: 233, 191, 119 (32d), pending
 - python: 36, 123, 28 (69d), failure
 - device-ui: 38, 45, 18 (84d), none
 - protobufs: 43, 15, 31 (141d), success
 - network-management-client: 5, 45, 4 (405d), none
 - web: 6, 39, 2 (61d), success
 - web-flasher: 6, 39, 0, success
+- Meshtastic-Android: 7, 27, 1 (37d), success
 - home-assistant: 3, 31, 3 (293d), success
 - design: 4, 29, 1 (139d), none
-- Meshtastic-Android: 5, 27, 1 (37d), success
 - meshtastic: 18, 11, 6 (20d), success
 - Meshtastic-arduino: 6, 16, 3 (574d), success
 - Meshtastic-Apple: 7, 14, 2 (79d), success
@@ -85,7 +85,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - TAKPacket-SDK: 0, 4, 0, success
 - antenna-reports: 0, 4, 0, none
 - examples: 4, 0, 0, none
-- gh-runners: 4, 0, 2 (401d), none
+- gh-runners: 4, 0, 2 (402d), none
 - map: 4, 0, 0, none
 - firmware-ota-wifi: 0, 3, 0, none
 - indicator_rp2040: 3, 0, 3 (65d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49404054777.1
+## Since generation 49406984871.1
 
-- open PRs: device-ui +1, firmware +1, protobufs +1
+- open PRs: Meshtastic-Android +2, firmware -1
