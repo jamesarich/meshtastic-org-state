@@ -1,5 +1,7 @@
 import datetime as dt
 import unittest
+import urllib.error
+import urllib.request
 
 import helpers  # noqa: F401  puts collector/ on the path
 
@@ -61,7 +63,7 @@ class Carry(unittest.TestCase):
     def test_the_shape_number_is_raised_whenever_a_query_changes(self):
         import hashlib
         text = "".join([dump.REPO_META, dump.OPEN_PRS, dump.OPEN_ISSUES, dump.CLOSED_PRS])
-        self.assertEqual((dump.SHAPE, hashlib.sha256(text.encode()).hexdigest()[:12]), (2, "95f059660c15"),
+        self.assertEqual((dump.SHAPE, hashlib.sha256(text.encode()).hexdigest()[:12]), (3, "3831edd8613e"),
                          "a query changed: raise SHAPE in dump.py, then record the new pair here")
 
     def test_a_read_time_in_the_future_is_not_trusted(self):
@@ -76,6 +78,52 @@ class Carry(unittest.TestCase):
                 dump.fingerprints("t", "meshtastic", ['x"){id} evil:repository(name:"y'], dump.Budget())
         finally:
             dump.gql = real
+
+
+class GatewayErrors(unittest.TestCase):
+    def fail_with(self, code):
+        def urlopen(req, timeout):
+            raise urllib.error.HTTPError(dump.API, code, "x", {}, None)
+        for mod, attr, stub in ((urllib.request, "urlopen", urlopen), (dump.time, "sleep", lambda s: None)):
+            self.addCleanup(setattr, mod, attr, getattr(mod, attr))
+            setattr(mod, attr, stub)
+
+    def test_a_502_after_every_retry_is_a_gateway_error(self):
+        self.fail_with(502)
+        with self.assertRaises(dump.Gateway):
+            dump.gql("t", dump.OPEN_PRS, {}, None)
+
+    def test_a_401_is_not_a_gateway_error(self):
+        self.fail_with(401)
+        with self.assertRaises(RuntimeError) as caught:
+            dump.gql("t", dump.OPEN_PRS, {}, None)
+        self.assertNotIsInstance(caught.exception, dump.Gateway)
+
+
+class PagedShrinks(unittest.TestCase):
+    def test_a_gateway_error_retries_the_same_cursor_with_a_smaller_page(self):
+        asked = []
+
+        def gql(token, query, variables, budget):
+            asked.append((variables["cursor"], variables["first"]))
+            if variables["first"] > 12:
+                raise dump.Gateway("request failed: HTTP Error 502: Bad Gateway")
+            last = variables["cursor"] == "c1"
+            return {"repository": {"pullRequests": {"totalCount": 2, "nodes": [{"n": len(asked)}],
+                    "pageInfo": {"hasNextPage": not last, "endCursor": "c1"}}}}, []
+        real, dump.gql = dump.gql, gql
+        self.addCleanup(setattr, dump, "gql", real)
+        nodes, total, _ = dump.paged("t", dump.OPEN_PRS, "o", "r", "pullRequests", None)
+        self.assertEqual((len(nodes), total), (2, 2))
+        self.assertEqual(asked, [(None, 50), (None, 25), (None, 12), ("c1", 12)])
+
+    def test_a_gateway_error_at_the_smallest_page_fails_the_repo(self):
+        def gql(*args):
+            raise dump.Gateway("request failed: HTTP Error 504: Gateway Timeout")
+        real, dump.gql = dump.gql, gql
+        self.addCleanup(setattr, dump, "gql", real)
+        with self.assertRaises(dump.Gateway):
+            dump.paged("t", dump.OPEN_PRS, "o", "r", "pullRequests", None)
 
 
 class SettleMergeStates(unittest.TestCase):

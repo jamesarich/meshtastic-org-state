@@ -17,14 +17,14 @@ CLOSED_DAYS = 90  # the outsider rule reads 90 days of merges; crunch publishes 
 REST = "https://api.github.com"
 CARRY_HOURS = 6  # a repo with no visible change is still re-read this often: CI and merge state move silently
 PENDING_HOURS = 1  # sooner when its last read had CI still running
-SHAPE = 2  # raise when a query gains a field crunch reads, so an older cached dump is not reused
+SHAPE = 3  # raise when a query gains a field crunch reads, so an older cached dump is not reused
 ISO = "%Y-%m-%dT%H:%M:%SZ"
 
 OPEN_PRS = """
-query($owner:String!,$name:String!,$cursor:String){
+query($owner:String!,$name:String!,$cursor:String,$first:Int=50){
   rateLimit{cost remaining limit}
   repository(owner:$owner,name:$name){
-    pullRequests(states:OPEN,first:50,after:$cursor,orderBy:{field:CREATED_AT,direction:ASC}){
+    pullRequests(states:OPEN,first:$first,after:$cursor,orderBy:{field:CREATED_AT,direction:ASC}){
       totalCount pageInfo{hasNextPage endCursor}
       nodes{
         number title isDraft createdAt updatedAt baseRefName headRefOid
@@ -51,10 +51,10 @@ query($owner:String!,$name:String!,$cursor:String){
 }"""
 
 OPEN_ISSUES = """
-query($owner:String!,$name:String!,$cursor:String){
+query($owner:String!,$name:String!,$cursor:String,$first:Int=100){
   rateLimit{cost remaining limit}
   repository(owner:$owner,name:$name){
-    issues(states:OPEN,first:100,after:$cursor,orderBy:{field:CREATED_AT,direction:ASC}){
+    issues(states:OPEN,first:$first,after:$cursor,orderBy:{field:CREATED_AT,direction:ASC}){
       totalCount pageInfo{hasNextPage endCursor}
       nodes{
         number title createdAt updatedAt authorAssociation
@@ -69,10 +69,10 @@ query($owner:String!,$name:String!,$cursor:String){
 }"""
 
 CLOSED_PRS = """
-query($owner:String!,$name:String!,$cursor:String){
+query($owner:String!,$name:String!,$cursor:String,$first:Int=100){
   rateLimit{cost remaining limit}
   repository(owner:$owner,name:$name){
-    pullRequests(states:[MERGED,CLOSED],first:100,after:$cursor,orderBy:{field:UPDATED_AT,direction:DESC}){
+    pullRequests(states:[MERGED,CLOSED],first:$first,after:$cursor,orderBy:{field:UPDATED_AT,direction:DESC}){
       pageInfo{hasNextPage endCursor}
       nodes{
         number state createdAt updatedAt closedAt mergedAt baseRefName
@@ -185,6 +185,14 @@ class Budget:
         self.limit = rate["limit"]
 
 
+GATEWAY_CODES = (502, 503, 504)
+MIN_PAGE = 10
+
+
+class Gateway(RuntimeError):
+    """GitHub gave up building the response; the same query with a smaller page usually succeeds."""
+
+
 def gql(token, query, variables, budget, attempts=3):
     body = json.dumps({"query": query, "variables": variables}).encode()
     for attempt in range(attempts):
@@ -198,7 +206,8 @@ def gql(token, query, variables, budget, attempts=3):
                 payload = json.load(resp)
         except (urllib.error.URLError, TimeoutError) as err:
             if attempt == attempts - 1:
-                raise RuntimeError(f"request failed: {err}") from err
+                gave_up = isinstance(err, TimeoutError) or getattr(err, "code", None) in GATEWAY_CODES
+                raise (Gateway if gave_up else RuntimeError)(f"request failed: {err}") from err
             time.sleep(2 * (attempt + 1))
             continue
         if payload.get("errors") and not payload.get("data"):
@@ -211,8 +220,15 @@ def gql(token, query, variables, budget, attempts=3):
 
 def paged(token, query, owner, name, key, budget, keep=lambda n: True):
     nodes, errors, cursor, total = [], [], None, None
+    size = int(re.search(r"\$first:Int=(\d+)", query).group(1))
     while True:
-        data, errs = gql(token, query, {"owner": owner, "name": name, "cursor": cursor}, budget)
+        try:
+            data, errs = gql(token, query, {"owner": owner, "name": name, "cursor": cursor, "first": size}, budget)
+        except Gateway:
+            if size // 2 < MIN_PAGE:
+                raise
+            size //= 2
+            continue
         errors += errs
         conn = data["repository"][key]
         total = conn.get("totalCount", total)
@@ -262,10 +278,10 @@ def branch_rules(token, owner, name, branch):
 
 
 MERGE_STATES = """
-query($owner:String!,$name:String!,$cursor:String){
+query($owner:String!,$name:String!,$cursor:String,$first:Int=25){
   rateLimit{cost remaining limit}
   repository(owner:$owner,name:$name){
-    pullRequests(states:OPEN,first:25,after:$cursor){
+    pullRequests(states:OPEN,first:$first,after:$cursor){
       totalCount pageInfo{hasNextPage endCursor} nodes{number mergeStateStatus}}
   }
 }"""
