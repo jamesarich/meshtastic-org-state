@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T04:18:19Z, generation 49211302744.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T04:33:34Z, generation 49213085433.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49209525161.1
+## Since generation 49211302744.1
 
 - open PRs: no change
