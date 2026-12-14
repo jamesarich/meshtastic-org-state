@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T03:48:25Z, generation 49207818888.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T04:03:17Z, generation 49209525161.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -45,7 +45,7 @@ Generated 2026-12-14T03:48:25Z, generation 49207818888.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 39 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 93 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 4, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 3; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -63,7 +63,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - home-assistant: 3, 31, 3 (292d), success
 - design: 4, 29, 1 (138d), none
 - meshtastic: 16, 11, 4 (31d), success
-- Meshtastic-Apple: 8, 14, 2 (78d), success
+- Meshtastic-Apple: 8, 14, 2 (79d), success
 - Meshtastic-arduino: 6, 16, 3 (573d), success
 - framework-portduino: 5, 12, 2 (195d), none
 - nRF52_Bootloader: 6, 10, 1 (18d), success
@@ -72,7 +72,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - standalone-ui: 3, 9, 0, none
 - meshtastic-site-planner: 6, 5, 1 (283d), success
 - node-red-contrib-meshtastic: 2, 9, 0, none
-- c-sharp: 2, 8, 2 (295d), none
+- c-sharp: 2, 8, 2 (296d), none
 - esp32-unified-ota: 5, 5, 4 (70d), none
 - rfcs: 8, 1, 6 (1010d), none
 - api: 5, 3, 1 (153d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49206097234.1
+## Since generation 49207818888.1
 
 - open PRs: no change
