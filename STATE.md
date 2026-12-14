@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T14:18:18Z, generation 49307114112.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T14:33:20Z, generation 49310225727.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -34,18 +34,18 @@ Generated 2026-12-14T14:18:18Z, generation 49307114112.1, 68 public repos. Rebui
 ## Queues
 
 - land-now candidates: 2 (firmware #12374 #12438)
-- land-now unknown: 3 (protobufs 2; firmware 1)
+- land-now unknown: 4 (protobufs 2; firmware 1; Meshtastic-Android 1)
 - fork PRs awaiting CI approval: 89 (firmware 60; python 11; protobufs 4; meshtastic 4; device-ui 3; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2; GxEPD2 2)
 
 ## Health
 
 - open PRs from people that no person but the author has reviewed: 292 (0 more unknown)
-- PRs quiet for more than 30 days: 187, waiting on: author 96, reviewer 88, merger 2, maintainer 1. GitHub had no merge state for 1 open PRs, so conflicts among them are not counted as the author's move and none can be a land-now candidate
+- PRs quiet for more than 30 days: 187, waiting on: author 96, reviewer 88, merger 2, maintainer 1. GitHub had no merge state for 4 open PRs, so conflicts among them are not counted as the author's move and none can be a land-now candidate
 - reports since each repo's last release that no maintainer has touched: 38 (0 more unknown)
-- first PRs to a repo that no maintainer has answered: 95 (6 PRs unknown)
+- first PRs to a repo that no maintainer has answered: 94 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 15, running 5; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 11, running 7; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -57,7 +57,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - device-ui: 37, 45, 17 (88d), none
 - protobufs: 42, 15, 30 (141d), success
 - network-management-client: 5, 45, 4 (405d), none
-- Meshtastic-Android: 16, 29, 2 (19d), pending
+- Meshtastic-Android: 17, 29, 2 (19d), pending
 - web: 6, 39, 2 (61d), success
 - web-flasher: 5, 39, 0, success
 - home-assistant: 3, 31, 3 (293d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49304036808.1
+## Since generation 49307114112.1
 
-- open PRs: Meshtastic-Android +4, web -3
+- open PRs: Meshtastic-Android +1
