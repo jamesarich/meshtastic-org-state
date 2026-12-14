@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T06:33:18Z, generation 49227897612.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T06:48:19Z, generation 49229910924.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -52,7 +52,7 @@ Generated 2026-12-14T06:33:18Z, generation 49227897612.1, 68 public repos. Rebui
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 229, 188, 114 (35d), failure
+- firmware: 229, 188, 114 (36d), failure
 - python: 36, 120, 28 (68d), failure
 - device-ui: 37, 45, 17 (87d), none
 - protobufs: 42, 15, 30 (141d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49225899809.1
+## Since generation 49227897612.1
 
 - open PRs: no change
