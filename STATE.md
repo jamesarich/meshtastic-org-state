@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T18:03:20Z, generation 49355318921.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T18:18:22Z, generation 49358443607.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -34,18 +34,18 @@ Generated 2026-12-14T18:03:20Z, generation 49355318921.1, 68 public repos. Rebui
 ## Queues
 
 - land-now candidates: 3 (firmware #12374 #12438 #12674)
-- land-now unknown: 3 (protobufs 2; firmware 1)
+- land-now unknown: 2 (protobufs 1; firmware 1)
 - fork PRs awaiting CI approval: 91 (firmware 62; python 11; protobufs 4; meshtastic 4; device-ui 3; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2; GxEPD2 2)
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 287 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 286 (0 more unknown)
 - PRs quiet for more than 30 days: 186, waiting on: author 95, reviewer 88, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 45 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 96 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 7; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 6; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -58,13 +58,13 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - protobufs: 42, 15, 30 (141d), success
 - network-management-client: 5, 45, 4 (405d), none
 - web: 6, 39, 2 (61d), success
-- web-flasher: 5, 39, 0, success
-- Meshtastic-Android: 8, 28, 1 (37d), pending
+- web-flasher: 6, 39, 0, success
+- Meshtastic-Android: 7, 28, 1 (37d), pending
 - home-assistant: 3, 31, 3 (293d), success
 - design: 4, 29, 1 (139d), none
 - meshtastic: 17, 11, 5 (26d), success
-- Meshtastic-Apple: 7, 15, 2 (79d), success
 - Meshtastic-arduino: 6, 16, 3 (574d), success
+- Meshtastic-Apple: 7, 14, 2 (79d), success
 - framework-portduino: 5, 12, 2 (195d), none
 - nRF52_Bootloader: 6, 9, 1 (18d), success
 - Meshtasticator: 11, 3, 1 (226d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49352214183.1
+## Since generation 49355318921.1
 
-- open PRs: no change
+- open PRs: Meshtastic-Android -1, web-flasher +1
