@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T09:18:18Z, generation 49252677777.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T09:48:33Z, generation 49258040317.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -42,7 +42,7 @@ Generated 2026-12-14T09:18:18Z, generation 49252677777.1, 68 public repos. Rebui
 
 - open PRs from people that no person but the author has reviewed: 283 (0 more unknown)
 - PRs quiet for more than 30 days: 187, waiting on: author 96, reviewer 88, merger 2, maintainer 1
-- reports since each repo's last release that no maintainer has touched: 39 (0 more unknown)
+- reports since each repo's last release that no maintainer has touched: 38 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 93 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
 - workflow runs in the 12 busiest repos: queued 2, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
@@ -52,9 +52,9 @@ Generated 2026-12-14T09:18:18Z, generation 49252677777.1, 68 public repos. Rebui
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 229, 188, 114 (36d), failure
+- firmware: 229, 187, 114 (36d), failure
 - python: 36, 120, 28 (69d), failure
-- device-ui: 37, 45, 17 (87d), none
+- device-ui: 37, 45, 17 (88d), none
 - protobufs: 42, 15, 30 (141d), success
 - network-management-client: 5, 45, 4 (405d), none
 - web: 9, 39, 2 (60d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49250105216.1
+## Since generation 49252677777.1
 
 - open PRs: no change
