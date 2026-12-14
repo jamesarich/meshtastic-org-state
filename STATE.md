@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T10:33:22Z, generation 49266096360.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T11:33:30Z, generation 49276622782.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -41,7 +41,7 @@ Generated 2026-12-14T10:33:22Z, generation 49266096360.1, 68 public repos. Rebui
 ## Health
 
 - open PRs from people that no person but the author has reviewed: 284 (0 more unknown)
-- PRs quiet for more than 30 days: 187, waiting on: author 96, reviewer 88, merger 2, maintainer 1
+- PRs quiet for more than 30 days: 186, waiting on: author 95, reviewer 88, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 38 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 94 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
@@ -75,7 +75,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - c-sharp: 2, 8, 2 (296d), none
 - esp32-unified-ota: 5, 5, 4 (70d), none
 - rfcs: 8, 1, 6 (1010d), none
-- api: 5, 3, 1 (153d), success
+- api: 5, 3, 1 (154d), success
 - meshtastic-sdk: 5, 1, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
 - 3d-assets: 4, 1, 0, none
@@ -88,7 +88,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - gh-runners: 4, 0, 2 (401d), none
 - map: 4, 0, 0, none
 - firmware-ota-wifi: 0, 3, 0, none
-- indicator_rp2040: 3, 0, 3 (64d), success
+- indicator_rp2040: 3, 0, 3 (65d), success
 - meshtastic-backend: 0, 3, 0, none
 - meshtastic-bot: 0, 3, 0, success
 - meshtastic-mcp: 1, 2, 0, success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (57d), none
 
-## Since generation 49263445459.1
+## Since generation 49266096360.1
 
-- open PRs: meshtastic +1
+- open PRs: no change
