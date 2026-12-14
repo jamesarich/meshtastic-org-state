@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T21:48:17Z, generation 49401162613.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T22:03:18Z, generation 49404054777.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -40,12 +40,12 @@ Generated 2026-12-14T21:48:17Z, generation 49401162613.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 283 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 282 (0 more unknown)
 - PRs quiet for more than 30 days: 184, waiting on: author 95, reviewer 86, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 45 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 95 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 3; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 0; default branch failing in 4 repos (30 unknown): Meshtastic-Android, esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -60,12 +60,12 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - web: 6, 39, 2 (61d), success
 - web-flasher: 6, 39, 0, success
 - home-assistant: 3, 31, 3 (293d), success
-- Meshtastic-Android: 6, 27, 1 (37d), pending
 - design: 4, 29, 1 (139d), none
+- Meshtastic-Android: 5, 27, 1 (37d), failure
 - meshtastic: 18, 11, 6 (20d), success
 - Meshtastic-arduino: 6, 16, 3 (574d), success
 - Meshtastic-Apple: 7, 14, 2 (79d), success
-- framework-portduino: 5, 12, 2 (195d), none
+- framework-portduino: 5, 12, 2 (196d), none
 - nRF52_Bootloader: 6, 9, 1 (18d), success
 - Meshtasticator: 11, 3, 1 (227d), success
 - zephyr: 13, 0, 0, none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49398211278.1
+## Since generation 49401162613.1
 
-- open PRs: no change
+- open PRs: Meshtastic-Android -1
