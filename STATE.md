@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-14T12:03:17Z, generation 49281720848.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-14T12:48:19Z, generation 49289768813.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -45,21 +45,21 @@ Generated 2026-12-14T12:03:17Z, generation 49281720848.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 38 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 94 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 4; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 229, 187, 114 (36d), failure
+- firmware: 229, 186, 114 (36d), failure
 - python: 36, 120, 28 (69d), failure
 - device-ui: 37, 45, 17 (88d), none
 - protobufs: 42, 15, 30 (141d), success
 - network-management-client: 5, 45, 4 (405d), none
 - web: 9, 39, 2 (60d), success
-- web-flasher: 7, 40, 0, success
-- Meshtastic-Android: 6, 29, 2 (19d), success
+- web-flasher: 5, 39, 0, success
+- Meshtastic-Android: 8, 29, 2 (19d), pending
 - home-assistant: 3, 31, 3 (293d), success
 - design: 4, 29, 1 (138d), none
 - meshtastic: 17, 11, 5 (26d), success
@@ -75,7 +75,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - c-sharp: 2, 8, 2 (296d), none
 - esp32-unified-ota: 5, 5, 4 (70d), none
 - rfcs: 8, 1, 6 (1010d), none
-- api: 5, 3, 1 (154d), success
+- api: 4, 3, 1 (154d), success
 - meshtastic-sdk: 5, 1, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
 - 3d-assets: 4, 1, 0, none
@@ -119,8 +119,8 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - nrf52_factory_erase: 1, 0, 0, none
 - platform-nordicnrf54: 0, 1, 0, success
 - rpi-rgb-led-matrix: 1, 0, 0, none
-- st7789: 1, 0, 1 (57d), none
+- st7789: 1, 0, 1 (58d), none
 
-## Since generation 49279174608.1
+## Since generation 49281720848.1
 
-- open PRs: no change
+- open PRs: Meshtastic-Android +2, api -1, web-flasher -2
