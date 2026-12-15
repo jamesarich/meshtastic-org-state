@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T06:33:27Z, generation 49480203766.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T06:48:23Z, generation 49482317207.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -40,12 +40,12 @@ Generated 2026-12-15T06:33:27Z, generation 49480203766.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 289 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 290 (0 more unknown)
 - PRs quiet for more than 30 days: 191, waiting on: author 96, reviewer 92, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 2; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -59,9 +59,9 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - network-management-client: 5, 45, 4 (406d), none
 - web: 6, 40, 2 (61d), success
 - web-flasher: 6, 39, 0, success
+- Meshtastic-Android: 7, 27, 1 (37d), success
 - design: 5, 29, 1 (139d), none
 - home-assistant: 3, 31, 3 (293d), success
-- Meshtastic-Android: 6, 27, 1 (37d), success
 - meshtastic: 18, 11, 6 (21d), success
 - Meshtastic-Apple: 8, 14, 2 (80d), success
 - Meshtastic-arduino: 6, 16, 3 (575d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49478070509.1
+## Since generation 49480203766.1
 
-- open PRs: no change
+- open PRs: Meshtastic-Android +1
