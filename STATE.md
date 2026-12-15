@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T01:03:17Z, generation 49434726732.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T01:18:16Z, generation 49436983730.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -40,12 +40,12 @@ Generated 2026-12-15T01:03:17Z, generation 49434726732.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 291 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 289 (0 more unknown)
 - PRs quiet for more than 30 days: 185, waiting on: author 95, reviewer 87, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 3, running 3; default branch failing in 2 repos (30 unknown): esp32_https_server, python
+- workflow runs in the 12 busiest repos: queued 3, running 1; default branch failing in 2 repos (30 unknown): esp32_https_server, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -89,7 +89,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - map: 4, 0, 0, none
 - firmware-ota-wifi: 0, 3, 0, none
 - indicator_rp2040: 3, 0, 3 (65d), success
-- kzstd: 1, 2, 0, success
 - meshtastic-backend: 0, 3, 0, none
 - meshtastic-bot: 0, 3, 0, success
 - meshtastic-mcp: 1, 2, 0, success
@@ -97,15 +96,16 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - web-flasher-events: 3, 0, 0, none
 - Adafruit_nRF52_Arduino: 2, 0, 1 (57d), none
 - GxEPD2: 2, 0, 2 (112d), none
-- MQTTastic-Client-KMP: 1, 1, 0, success
 - enclosures: 2, 0, 2 (512d), none
 - esp32_https_server: 2, 0, 1 (571d), failure
 - firmware-ota: 0, 2, 0, success
 - gh-action-firmware: 1, 1, 0, success
+- kzstd: 0, 2, 0, success
 - labeltastic: 0, 2, 0, success
 - meshtastic-aether: 1, 1, 0, success
 - pluginmeshtastic: 0, 2, 0, none
 - Crypto: 1, 0, 1 (88d), none
+- MQTTastic-Client-KMP: 0, 1, 0, pending
 - RAK13800-W5100S: 1, 0, 0, none
 - arduino-fsm: 1, 0, 0, none
 - burntastic: 1, 0, 0, none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49432409268.1
+## Since generation 49434726732.1
 
-- open PRs: TAKPacket-SDK -1
+- open PRs: MQTTastic-Client-KMP -1, kzstd -1
