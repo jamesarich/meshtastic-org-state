@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T10:33:20Z, generation 49519711274.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T10:48:19Z, generation 49522404963.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -45,7 +45,7 @@ Generated 2026-12-15T10:33:20Z, generation 49519711274.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 100 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -54,7 +54,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 
 - firmware: 235, 190, 122 (32d), failure
 - python: 36, 123, 28 (70d), failure
-- device-ui: 38, 45, 18 (84d), none
+- device-ui: 38, 45, 18 (85d), none
 - protobufs: 44, 15, 31 (141d), success
 - network-management-client: 5, 45, 4 (406d), none
 - web: 6, 40, 2 (61d), success
@@ -88,7 +88,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - gh-runners: 4, 0, 2 (402d), none
 - map: 4, 0, 0, none
 - firmware-ota-wifi: 0, 3, 0, none
-- indicator_rp2040: 3, 0, 3 (65d), success
+- indicator_rp2040: 3, 0, 3 (66d), success
 - kzstd: 1, 2, 0, success
 - meshtastic-backend: 0, 3, 0, none
 - meshtastic-bot: 0, 3, 0, success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49516992795.1
+## Since generation 49519711274.1
 
 - open PRs: no change
