@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T03:03:28Z, generation 49451821199.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T03:18:26Z, generation 49453855735.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -40,12 +40,12 @@ Generated 2026-12-15T03:03:28Z, generation 49451821199.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 292 (0 more unknown)
-- PRs quiet for more than 30 days: 188, waiting on: author 95, reviewer 90, merger 2, maintainer 1
+- open PRs from people that no person but the author has reviewed: 291 (0 more unknown)
+- PRs quiet for more than 30 days: 189, waiting on: author 95, reviewer 91, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 45 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 4; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 2; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -60,7 +60,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - web: 6, 39, 2 (61d), success
 - web-flasher: 6, 39, 0, success
 - home-assistant: 3, 31, 3 (293d), success
-- Meshtastic-Android: 6, 27, 1 (37d), pending
+- Meshtastic-Android: 6, 27, 1 (37d), success
 - design: 4, 29, 1 (139d), none
 - meshtastic: 18, 11, 6 (20d), success
 - Meshtastic-Apple: 8, 14, 2 (79d), success
@@ -89,7 +89,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - map: 4, 0, 0, none
 - firmware-ota-wifi: 0, 3, 0, none
 - indicator_rp2040: 3, 0, 3 (65d), success
-- kzstd: 1, 2, 0, success
 - meshtastic-backend: 0, 3, 0, none
 - meshtastic-bot: 0, 3, 0, success
 - meshtastic-mcp: 1, 2, 0, success
@@ -102,6 +101,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - esp32_https_server: 2, 0, 1 (571d), failure
 - firmware-ota: 0, 2, 0, success
 - gh-action-firmware: 1, 1, 0, success
+- kzstd: 0, 2, 0, pending
 - labeltastic: 0, 2, 0, success
 - meshtastic-aether: 1, 1, 0, success
 - pluginmeshtastic: 0, 2, 0, none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49449759843.1
+## Since generation 49451821199.1
 
-- open PRs: protobufs +1
+- open PRs: kzstd -1
