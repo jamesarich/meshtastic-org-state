@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T10:48:19Z, generation 49522404963.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T11:03:16Z, generation 49525076653.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -45,7 +45,7 @@ Generated 2026-12-15T10:48:19Z, generation 49522404963.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 100 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -76,7 +76,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - esp32-unified-ota: 5, 5, 4 (71d), none
 - rfcs: 8, 1, 6 (1011d), none
 - 3d-assets: 5, 2, 0, none
-- api: 4, 3, 1 (154d), success
+- api: 4, 3, 1 (155d), success
 - meshtastic-sdk: 6, 1, 0, success
 - ATAK-Plugin: 0, 6, 0, none
 - meshtasticd-wasm-node: 6, 0, 0, success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49519711274.1
+## Since generation 49522404963.1
 
 - open PRs: no change
