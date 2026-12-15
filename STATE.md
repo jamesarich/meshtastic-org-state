@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T00:33:28Z, generation 49430079410.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T00:48:19Z, generation 49432409268.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -29,7 +29,7 @@ Generated 2026-12-15T00:33:28Z, generation 49430079410.1, 68 public repos. Rebui
 - firmware 2.8: develop is 52 commits ahead, 37 merged PRs not on the branch, 15 backported, 0 open PRs target it, 20 commits since v2.8.3.65961e2
 - protobufs commits in firmware v2.8.3.65961e2 (alpha) that each client's production release lacks: Meshtastic-Android 12, Meshtastic-Apple 45, web 87, python 384
 - protobuf numbers: 11 wanted by more than one open PR, 13 claims on a number the default branch has since used, 0 open PRs unread. Free numbers: state/protobufs.json
-- wire changes with links in other repos: 23 open, 51 merged in 30 days. Alignment topics open: 27. Detail: state/changes.json
+- wire changes with links in other repos: 23 open, 47 merged in 30 days. Alignment topics open: 27. Detail: state/changes.json
 
 ## Queues
 
@@ -40,12 +40,12 @@ Generated 2026-12-15T00:33:28Z, generation 49430079410.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 287 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 292 (0 more unknown)
 - PRs quiet for more than 30 days: 185, waiting on: author 95, reviewer 87, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 2; default branch failing in 2 repos (30 unknown): esp32_https_server, python
+- workflow runs in the 12 busiest repos: queued 2, running 4; default branch failing in 2 repos (30 unknown): esp32_https_server, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -59,8 +59,8 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - network-management-client: 5, 45, 4 (406d), none
 - web: 6, 39, 2 (61d), success
 - web-flasher: 6, 39, 0, success
-- Meshtastic-Android: 7, 27, 1 (37d), pending
 - home-assistant: 3, 31, 3 (293d), success
+- Meshtastic-Android: 6, 27, 1 (37d), pending
 - design: 4, 29, 1 (139d), none
 - meshtastic: 18, 11, 6 (20d), success
 - Meshtastic-arduino: 6, 16, 3 (574d), success
@@ -76,19 +76,20 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - esp32-unified-ota: 5, 5, 4 (70d), none
 - rfcs: 8, 1, 6 (1011d), none
 - api: 4, 3, 1 (154d), success
+- meshtastic-sdk: 6, 1, 0, success
 - ATAK-Plugin: 0, 6, 0, none
-- meshtastic-sdk: 5, 1, 0, success
+- TAKPacket-SDK: 2, 4, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
 - 3d-assets: 4, 1, 0, none
 - openwrt: 4, 1, 1 (88d), none
 - rust: 2, 3, 0, success
-- TAKPacket-SDK: 0, 4, 0, success
 - antenna-reports: 0, 4, 0, none
 - examples: 4, 0, 0, none
 - gh-runners: 4, 0, 2 (402d), none
 - map: 4, 0, 0, none
 - firmware-ota-wifi: 0, 3, 0, none
 - indicator_rp2040: 3, 0, 3 (65d), success
+- kzstd: 1, 2, 0, success
 - meshtastic-backend: 0, 3, 0, none
 - meshtastic-bot: 0, 3, 0, success
 - meshtastic-mcp: 1, 2, 0, success
@@ -96,15 +97,15 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - web-flasher-events: 3, 0, 0, none
 - Adafruit_nRF52_Arduino: 2, 0, 1 (57d), none
 - GxEPD2: 2, 0, 2 (112d), none
+- MQTTastic-Client-KMP: 1, 1, 0, success
 - enclosures: 2, 0, 2 (512d), none
 - esp32_https_server: 2, 0, 1 (571d), failure
 - firmware-ota: 0, 2, 0, success
 - gh-action-firmware: 1, 1, 0, success
-- kzstd: 0, 2, 0, success
 - labeltastic: 0, 2, 0, success
+- meshtastic-aether: 1, 1, 0, success
 - pluginmeshtastic: 0, 2, 0, none
 - Crypto: 1, 0, 1 (88d), none
-- MQTTastic-Client-KMP: 0, 1, 0, success
 - RAK13800-W5100S: 1, 0, 0, none
 - arduino-fsm: 1, 0, 0, none
 - burntastic: 1, 0, 0, none
@@ -113,7 +114,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - gradle-flatpak-sources: 0, 1, 0, success
 - i2c-sensor: 0, 1, 0, none
 - meshTestic: 1, 0, 0, none
-- meshtastic-aether: 0, 1, 0, success
 - mqtt: 0, 1, 0, none
 - nRF54_Bootloader: 0, 1, 0, success
 - nrf52_factory_erase: 1, 0, 0, none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49427754439.1
+## Since generation 49430079410.1
 
-- open PRs: Meshtastic-Android +1
+- open PRs: MQTTastic-Client-KMP +1, Meshtastic-Android -1, TAKPacket-SDK +2, kzstd +1, meshtastic-aether +1, meshtastic-sdk +1
