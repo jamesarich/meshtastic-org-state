@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T12:18:22Z, generation 49538152923.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T12:33:19Z, generation 49540846194.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -22,7 +22,7 @@ Generated 2026-12-15T12:18:22Z, generation 49538152923.1, 68 public repos. Rebui
 - web <- protobufs: v2.8.1, 135 behind
 - firmware <- device-ui: 71ec6f544dfe, 3 behind
 - firmware <- web: 2.6.7
-- meshtastic <- design: 77fafb2b0277, 73 behind
+- meshtastic <- design: 77fafb2b0277, 74 behind
 
 ## Flow
 
@@ -33,26 +33,26 @@ Generated 2026-12-15T12:18:22Z, generation 49538152923.1, 68 public repos. Rebui
 
 ## Queues
 
-- land-now candidates: 5 (firmware #12374 #12438 #12582 #12674; design #193)
+- land-now candidates: 3 (firmware #12374 #12438 #12582)
 - land-now unknown: 3 (firmware 2; protobufs 1)
-- fork PRs awaiting CI approval: 93 (firmware 61; python 11; protobufs 5; meshtastic 5; device-ui 4; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
+- fork PRs awaiting CI approval: 92 (firmware 60; python 11; protobufs 5; meshtastic 5; device-ui 4; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2; GxEPD2 2)
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 298 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 297 (0 more unknown)
 - PRs quiet for more than 30 days: 191, waiting on: author 96, reviewer 92, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 100 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 5, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 8, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 235, 190, 122 (32d), failure
+- firmware: 234, 190, 122 (32d), failure
 - python: 36, 123, 28 (70d), failure
 - device-ui: 38, 45, 18 (85d), none
 - protobufs: 44, 15, 31 (141d), success
@@ -60,8 +60,8 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - web: 6, 40, 2 (61d), success
 - web-flasher: 6, 39, 0, success
 - Meshtastic-Android: 7, 27, 2 (19d), success
-- design: 5, 29, 1 (139d), none
 - home-assistant: 3, 31, 3 (294d), success
+- design: 4, 29, 1 (139d), none
 - meshtastic: 18, 11, 6 (21d), success
 - Meshtastic-Apple: 8, 14, 2 (80d), success
 - Meshtastic-arduino: 6, 16, 3 (575d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (59d), none
 
-## Since generation 49535511958.1
+## Since generation 49538152923.1
 
-- open PRs: TAKPacket-SDK +1
+- open PRs: design -1, firmware -1
