@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T03:18:26Z, generation 49453855735.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T03:33:21Z, generation 49455886095.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -40,12 +40,12 @@ Generated 2026-12-15T03:18:26Z, generation 49453855735.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 291 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 289 (0 more unknown)
 - PRs quiet for more than 30 days: 189, waiting on: author 95, reviewer 91, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 45 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 2; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -76,13 +76,13 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - esp32-unified-ota: 5, 5, 4 (71d), none
 - rfcs: 8, 1, 6 (1011d), none
 - api: 4, 3, 1 (154d), success
-- meshtastic-sdk: 6, 1, 0, success
 - ATAK-Plugin: 0, 6, 0, none
+- meshtastic-sdk: 5, 1, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
 - 3d-assets: 4, 1, 0, none
-- TAKPacket-SDK: 1, 4, 0, success
 - openwrt: 4, 1, 1 (88d), none
 - rust: 2, 3, 0, success
+- TAKPacket-SDK: 0, 4, 0, pending
 - antenna-reports: 0, 4, 0, none
 - examples: 4, 0, 0, none
 - gh-runners: 4, 0, 2 (402d), none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49451821199.1
+## Since generation 49453855735.1
 
-- open PRs: kzstd -1
+- open PRs: TAKPacket-SDK -1, meshtastic-sdk -1
