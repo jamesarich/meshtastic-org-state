@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T01:48:17Z, generation 49441344321.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T02:03:15Z, generation 49443459635.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -41,7 +41,7 @@ Generated 2026-12-15T01:48:17Z, generation 49441344321.1, 68 public repos. Rebui
 ## Health
 
 - open PRs from people that no person but the author has reviewed: 286 (0 more unknown)
-- PRs quiet for more than 30 days: 185, waiting on: author 95, reviewer 87, merger 2, maintainer 1
+- PRs quiet for more than 30 days: 186, waiting on: author 95, reviewer 88, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
@@ -63,8 +63,8 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - Meshtastic-Android: 6, 27, 1 (37d), success
 - design: 4, 29, 1 (139d), none
 - meshtastic: 18, 11, 6 (20d), success
+- Meshtastic-Apple: 8, 14, 2 (79d), success
 - Meshtastic-arduino: 6, 16, 3 (574d), success
-- Meshtastic-Apple: 7, 14, 2 (79d), success
 - framework-portduino: 5, 12, 2 (196d), none
 - nRF52_Bootloader: 6, 9, 1 (18d), success
 - Meshtasticator: 11, 3, 1 (227d), success
@@ -73,7 +73,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - meshtastic-site-planner: 6, 5, 1 (284d), success
 - node-red-contrib-meshtastic: 2, 9, 0, none
 - c-sharp: 2, 8, 2 (296d), none
-- esp32-unified-ota: 5, 5, 4 (70d), none
+- esp32-unified-ota: 5, 5, 4 (71d), none
 - rfcs: 8, 1, 6 (1011d), none
 - api: 4, 3, 1 (154d), success
 - ATAK-Plugin: 0, 6, 0, none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49439217087.1
+## Since generation 49441344321.1
 
-- open PRs: meshtastic-sdk -1
+- open PRs: Meshtastic-Apple +1
