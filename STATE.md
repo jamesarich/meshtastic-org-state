@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T02:33:27Z, generation 49447673749.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T02:48:27Z, generation 49449759843.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -45,14 +45,14 @@ Generated 2026-12-15T02:33:27Z, generation 49447673749.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 45 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 5, running 3; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 3, running 3; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 232, 191, 119 (32d), failure
+- firmware: 232, 192, 119 (32d), failure
 - python: 36, 123, 28 (69d), failure
 - device-ui: 38, 45, 18 (84d), none
 - protobufs: 43, 15, 31 (141d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49445575030.1
+## Since generation 49447673749.1
 
-- open PRs: MQTTastic-Client-KMP +1, TAKPacket-SDK +1, kzstd +1, meshtastic-aether +1, meshtastic-sdk +1
+- open PRs: no change
