@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T02:48:27Z, generation 49449759843.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T03:03:28Z, generation 49451821199.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -35,17 +35,17 @@ Generated 2026-12-15T02:48:27Z, generation 49449759843.1, 68 public repos. Rebui
 
 - land-now candidates: 4 (firmware #12374 #12438 #12582 #12674)
 - land-now unknown: 3 (firmware 2; protobufs 1)
-- fork PRs awaiting CI approval: 91 (firmware 59; python 11; protobufs 5; meshtastic 5; device-ui 4; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
+- fork PRs awaiting CI approval: 92 (firmware 60; python 11; protobufs 5; meshtastic 5; device-ui 4; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2; GxEPD2 2)
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 291 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 292 (0 more unknown)
 - PRs quiet for more than 30 days: 188, waiting on: author 95, reviewer 90, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 45 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 3, running 3; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 4; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -55,12 +55,12 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - firmware: 232, 192, 119 (32d), failure
 - python: 36, 123, 28 (69d), failure
 - device-ui: 38, 45, 18 (84d), none
-- protobufs: 43, 15, 31 (141d), success
+- protobufs: 44, 15, 31 (141d), success
 - network-management-client: 5, 45, 4 (406d), none
 - web: 6, 39, 2 (61d), success
 - web-flasher: 6, 39, 0, success
 - home-assistant: 3, 31, 3 (293d), success
-- Meshtastic-Android: 6, 27, 1 (37d), success
+- Meshtastic-Android: 6, 27, 1 (37d), pending
 - design: 4, 29, 1 (139d), none
 - meshtastic: 18, 11, 6 (20d), success
 - Meshtastic-Apple: 8, 14, 2 (79d), success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49447673749.1
+## Since generation 49449759843.1
 
-- open PRs: no change
+- open PRs: protobufs +1
