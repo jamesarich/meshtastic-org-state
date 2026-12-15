@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T10:18:18Z, generation 49516992795.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T10:33:20Z, generation 49519711274.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49514264937.1
+## Since generation 49516992795.1
 
-- open PRs: TAKPacket-SDK -1
+- open PRs: no change
