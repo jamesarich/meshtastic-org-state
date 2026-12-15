@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T12:00:33Z, generation 49535021649.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T12:03:17Z, generation 49535511958.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -35,7 +35,7 @@ Generated 2026-12-15T12:00:33Z, generation 49535021649.1, 68 public repos. Rebui
 
 - land-now candidates: 4 (firmware #12374 #12438 #12582 #12674)
 - land-now unknown: 3 (firmware 2; protobufs 1)
-- fork PRs awaiting CI approval: 95 (firmware 63; python 11; protobufs 5; meshtastic 5; device-ui 4; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
+- fork PRs awaiting CI approval: 93 (firmware 61; python 11; protobufs 5; meshtastic 5; device-ui 4; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2; GxEPD2 2)
 
 ## Health
@@ -45,7 +45,7 @@ Generated 2026-12-15T12:00:33Z, generation 49535021649.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 100 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 5, running 4; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 9, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49532912899.1
+## Since generation 49535021649.1
 
 - open PRs: no change
