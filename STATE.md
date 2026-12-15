@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T09:33:17Z, generation 49508863419.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T09:48:23Z, generation 49511547788.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -40,7 +40,7 @@ Generated 2026-12-15T09:33:17Z, generation 49508863419.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 296 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 299 (0 more unknown)
 - PRs quiet for more than 30 days: 191, waiting on: author 96, reviewer 92, merger 2, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 100 (6 PRs unknown)
@@ -52,7 +52,7 @@ Generated 2026-12-15T09:33:17Z, generation 49508863419.1, 68 public repos. Rebui
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 235, 190, 120 (32d), failure
+- firmware: 235, 190, 122 (32d), failure
 - python: 36, 123, 28 (70d), failure
 - device-ui: 38, 45, 18 (84d), none
 - protobufs: 44, 15, 31 (141d), success
@@ -79,8 +79,8 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - api: 4, 3, 1 (154d), success
 - meshtastic-sdk: 6, 1, 0, success
 - ATAK-Plugin: 0, 6, 0, none
+- TAKPacket-SDK: 2, 4, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
-- TAKPacket-SDK: 1, 4, 0, success
 - openwrt: 4, 1, 1 (88d), none
 - rust: 2, 3, 0, success
 - antenna-reports: 0, 4, 0, none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49506166722.1
+## Since generation 49508863419.1
 
-- open PRs: no change
+- open PRs: TAKPacket-SDK +1
