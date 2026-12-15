@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T04:48:23Z, generation 49465888018.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T05:03:21Z, generation 49467841506.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -45,7 +45,7 @@ Generated 2026-12-15T04:48:23Z, generation 49465888018.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 99 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 2; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -113,7 +113,7 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - gradle-flatpak-sources: 0, 1, 0, success
 - i2c-sensor: 0, 1, 0, none
 - meshTestic: 1, 0, 0, none
-- meshtastic-aether: 0, 1, 0, pending
+- meshtastic-aether: 0, 1, 0, success
 - mqtt: 0, 1, 0, none
 - nRF54_Bootloader: 0, 1, 0, success
 - nrf52_factory_erase: 1, 0, 0, none
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - rpi-rgb-led-matrix: 1, 0, 0, none
 - st7789: 1, 0, 1 (58d), none
 
-## Since generation 49463926326.1
+## Since generation 49465888018.1
 
-- open PRs: 3d-assets +1
+- open PRs: no change
