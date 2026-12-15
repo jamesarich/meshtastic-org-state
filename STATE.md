@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-15T12:03:17Z, generation 49535511958.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-15T12:18:22Z, generation 49538152923.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -33,7 +33,7 @@ Generated 2026-12-15T12:03:17Z, generation 49535511958.1, 68 public repos. Rebui
 
 ## Queues
 
-- land-now candidates: 4 (firmware #12374 #12438 #12582 #12674)
+- land-now candidates: 5 (firmware #12374 #12438 #12582 #12674; design #193)
 - land-now unknown: 3 (firmware 2; protobufs 1)
 - fork PRs awaiting CI approval: 93 (firmware 61; python 11; protobufs 5; meshtastic 5; device-ui 4; indicator_rp2040 1; Meshtastic-Android 1; Meshtastic-Apple 1)
 - fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; esp32_https_server 2; device-ui 2; network-management-client 2; home-assistant 2; GxEPD2 2)
@@ -45,7 +45,7 @@ Generated 2026-12-15T12:03:17Z, generation 49535511958.1, 68 public repos. Rebui
 - reports since each repo's last release that no maintainer has touched: 46 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 100 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 9, running 0; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 5, running 1; default branch failing in 3 repos (30 unknown): esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -79,8 +79,8 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - api: 4, 3, 1 (155d), success
 - meshtastic-sdk: 6, 1, 0, success
 - ATAK-Plugin: 0, 6, 0, none
+- TAKPacket-SDK: 2, 4, 0, success
 - meshtasticd-wasm-node: 6, 0, 0, success
-- TAKPacket-SDK: 1, 4, 0, success
 - openwrt: 4, 1, 1 (88d), none
 - rust: 2, 3, 0, success
 - antenna-reports: 0, 4, 0, none
@@ -119,8 +119,8 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - nrf52_factory_erase: 1, 0, 0, none
 - platform-nordicnrf54: 0, 1, 0, success
 - rpi-rgb-led-matrix: 1, 0, 0, none
-- st7789: 1, 0, 1 (58d), none
+- st7789: 1, 0, 1 (59d), none
 
-## Since generation 49535021649.1
+## Since generation 49535511958.1
 
-- open PRs: no change
+- open PRs: TAKPacket-SDK +1
