@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-19T10:45:02Z, generation 50477774733.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-19T15:37:25Z, generation 50505876069.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -35,17 +35,17 @@ Generated 2026-12-19T10:45:02Z, generation 50477774733.1, 68 public repos. Rebui
 
 - land-now candidates: 4 (firmware #12374 #12438 #12582; home-assistant #316)
 - land-now unknown: 3 (firmware 2; protobufs 1)
-- fork PRs awaiting CI approval: 110 (firmware 67; python 12; protobufs 6; meshtastic 6; device-ui 4; home-assistant 4; web 3; Meshtastic-Apple 2)
+- fork PRs awaiting CI approval: 112 (firmware 66; python 12; protobufs 6; meshtastic 6; meshtastic-mcp 5; device-ui 4; home-assistant 4; web 3)
 - fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; indicator_rp2040 3; esp32_https_server 2; network-management-client 2; GxEPD2 2; RAK13800-W5100S 1)
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 322 (0 more unknown)
-- PRs quiet for more than 30 days: 188, waiting on: author 90, reviewer 94, merger 3, maintainer 1. GitHub had no merge state for 1 open PRs, so conflicts among them are not counted as the author's move and none can be a land-now candidate
-- reports since each repo's last release that no maintainer has touched: 51 (0 more unknown)
-- first PRs to a repo that no maintainer has answered: 104 (6 PRs unknown)
+- open PRs from people that no person but the author has reviewed: 320 (0 more unknown)
+- PRs quiet for more than 30 days: 188, waiting on: author 90, reviewer 94, merger 3, maintainer 1
+- reports since each repo's last release that no maintainer has touched: 52 (0 more unknown)
+- first PRs to a repo that no maintainer has answered: 107 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 28, running 1; default branch failing in 4 repos (30 unknown): Meshtastic-Apple, esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 2, running 1; default branch failing in 4 repos (30 unknown): Meshtastic-Apple, esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -54,16 +54,16 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 
 - firmware: 264, 197, 128 (36d), failure
 - python: 37, 123, 29 (74d), failure
-- device-ui: 39, 45, 20 (60d), none
+- device-ui: 39, 45, 20 (61d), none
 - protobufs: 47, 15, 32 (139d), success
 - network-management-client: 5, 45, 4 (410d), none
-- Meshtastic-Android: 25, 24, 1 (41d), pending
-- web: 7, 41, 3 (20d), success
+- web: 7, 41, 3 (21d), success
 - web-flasher: 7, 39, 0, success
+- Meshtastic-Android: 21, 24, 1 (42d), success
 - design: 4, 34, 1 (143d), none
 - home-assistant: 8, 29, 7 (2d), success
-- meshtastic: 21, 15, 7 (18d), success
-- Meshtastic-Apple: 10, 17, 3 (47d), failure
+- meshtastic: 21, 15, 7 (19d), success
+- Meshtastic-Apple: 10, 18, 3 (47d), failure
 - Meshtastic-arduino: 6, 16, 3 (579d), success
 - framework-portduino: 5, 12, 2 (200d), none
 - nRF52_Bootloader: 7, 9, 1 (23d), success
@@ -74,10 +74,10 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - node-red-contrib-meshtastic: 2, 9, 0, none
 - c-sharp: 2, 8, 2 (301d), none
 - esp32-unified-ota: 5, 5, 4 (75d), none
+- meshtastic-mcp: 7, 2, 5 (0d), success
 - rfcs: 8, 1, 6 (1015d), none
-- api: 4, 3, 1 (158d), success
+- api: 4, 3, 1 (159d), success
 - ATAK-Plugin: 0, 6, 0, none
-- meshtastic-mcp: 4, 2, 2 (1d), success
 - meshtasticd-wasm-node: 6, 0, 0, success
 - meshtastic-sdk: 4, 1, 0, success
 - openwrt: 4, 1, 1 (92d), none
@@ -118,9 +118,9 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - platform-nordicnrf54: 0, 1, 0, success
 - pluginmeshtastic: 1, 0, 1 (1d), none
 - rpi-rgb-led-matrix: 1, 0, 0, none
-- st7789: 1, 0, 1 (62d), none
+- st7789: 1, 0, 1 (63d), none
 - mqtt-converter: 0, 0, 0, none
 
-## Since generation 50446878138.1
+## Since generation 50477774733.1
 
-- open PRs: 3d-assets +1, Meshtastic-Android +9, Meshtastic-Apple +1, device-ui -2, firmware +1, meshtastic-mcp +1
+- open PRs: Meshtastic-Android -4, meshtastic-mcp +3
