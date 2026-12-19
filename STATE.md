@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-19T00:03:49Z, generation 50415101244.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-19T05:05:55Z, generation 50446878138.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -40,12 +40,12 @@ Generated 2026-12-19T00:03:49Z, generation 50415101244.1, 68 public repos. Rebui
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 325 (0 more unknown)
-- PRs quiet for more than 30 days: 194, waiting on: author 94, reviewer 95, merger 3, maintainer 2
+- open PRs from people that no person but the author has reviewed: 319 (0 more unknown)
+- PRs quiet for more than 30 days: 189, waiting on: author 90, reviewer 94, merger 3, maintainer 2
 - reports since each repo's last release that no maintainer has touched: 51 (0 more unknown)
-- first PRs to a repo that no maintainer has answered: 104 (5 PRs unknown)
+- first PRs to a repo that no maintainer has answered: 103 (5 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 30, running 2; default branch failing in 4 repos (29 unknown): Meshtastic-Apple, esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 47, running 1; default branch failing in 4 repos (29 unknown): Meshtastic-Apple, esp32_https_server, firmware, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
@@ -59,22 +59,22 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - network-management-client: 5, 45, 4 (410d), none
 - web: 7, 41, 3 (20d), success
 - web-flasher: 7, 39, 0, success
-- Meshtastic-Android: 17, 24, 1 (41d), success
+- Meshtastic-Android: 16, 24, 1 (41d), success
 - design: 4, 34, 1 (143d), none
-- home-assistant: 8, 29, 7 (1d), success
+- home-assistant: 8, 29, 7 (2d), success
 - meshtastic: 21, 15, 7 (18d), success
 - Meshtastic-Apple: 9, 16, 3 (47d), failure
 - Meshtastic-arduino: 6, 16, 3 (578d), success
 - framework-portduino: 5, 12, 2 (200d), none
-- nRF52_Bootloader: 6, 9, 1 (22d), success
+- nRF52_Bootloader: 7, 9, 1 (23d), success
 - Meshtasticator: 11, 3, 1 (231d), success
 - zephyr: 13, 0, 0, none
 - standalone-ui: 3, 9, 0, none
 - meshtastic-site-planner: 6, 5, 1 (288d), success
 - node-red-contrib-meshtastic: 2, 9, 0, none
-- c-sharp: 2, 8, 2 (300d), none
-- esp32-unified-ota: 5, 5, 4 (74d), none
-- rfcs: 8, 1, 6 (1014d), none
+- c-sharp: 2, 8, 2 (301d), none
+- esp32-unified-ota: 5, 5, 4 (75d), none
+- rfcs: 8, 1, 6 (1015d), none
 - api: 4, 3, 1 (158d), success
 - ATAK-Plugin: 0, 6, 0, none
 - meshtasticd-wasm-node: 6, 0, 0, success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - 3d-assets: 0, 0, 0, none
 - mqtt-converter: 0, 0, 0, none
 
-## Since generation 50386490232.1
+## Since generation 50415101244.1
 
-- open PRs: Meshtastic-Android -1
+- open PRs: Meshtastic-Android -1, nRF52_Bootloader +1
