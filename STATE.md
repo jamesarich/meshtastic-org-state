@@ -1,6 +1,6 @@
 # Meshtastic org state
 
-Generated 2026-12-19T15:37:25Z, generation 50505876069.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
+Generated 2026-12-19T19:19:03Z, generation 50528883881.1, 68 public repos. Rebuilt every 15 minutes; older than 2 hours is stale. A repo with no visible change is re-read within 6 hours (readAt). Detail: state/index.json.
 
 ## Releases
 
@@ -15,54 +15,54 @@ Generated 2026-12-19T15:37:25Z, generation 50505876069.1, 68 public repos. Rebui
 
 ## Pins
 
-- firmware <- protobufs: v2.8.3 +61, 0 behind
-- Meshtastic-Apple <- protobufs: v2.8.3 +15, 46 behind
-- python <- protobufs: v2.8.3, 61 behind
-- Meshtastic-Android <- protobufs: v2.8.3 +58, 3 behind
-- web <- protobufs: v2.8.1, 136 behind
+- firmware <- protobufs: v2.8.3 +61, 2 behind
+- Meshtastic-Apple <- protobufs: v2.8.3 +15, 48 behind
+- python <- protobufs: v2.8.3, 63 behind
+- Meshtastic-Android <- protobufs: v2.8.3 +58, 5 behind
+- web <- protobufs: v2.8.1, 138 behind
 - firmware <- device-ui: 71ec6f544dfe, 12 behind
 - firmware <- web: 2.6.7
 - meshtastic <- design: 77fafb2b0277, 74 behind
 
 ## Flow
 
-- firmware 2.8: develop is 60 commits ahead, 38 merged PRs not on the branch, 22 backported, 0 open PRs target it, 27 commits since v2.8.3.65961e2
+- firmware 2.8: develop is 69 commits ahead, 42 merged PRs not on the branch, 27 backported, 0 open PRs target it, 32 commits since v2.8.3.65961e2
 - protobufs commits in firmware v2.8.3.65961e2 (alpha) that each client's production release lacks: Meshtastic-Android 12, Meshtastic-Apple 45, web 87, python 384
-- protobuf numbers: 11 wanted by more than one open PR, 13 claims on a number the default branch has since used, 0 open PRs unread. Free numbers: state/protobufs.json
-- wire changes with links in other repos: 24 open, 28 merged in 30 days. Alignment topics open: 32. Detail: state/changes.json
+- protobuf numbers: 11 wanted by more than one open PR, 18 claims on a number the default branch has since used, 0 open PRs unread. Free numbers: state/protobufs.json
+- wire changes with links in other repos: 23 open, 29 merged in 30 days. Alignment topics open: 32. Detail: state/changes.json
 
 ## Queues
 
 - land-now candidates: 4 (firmware #12374 #12438 #12582; home-assistant #316)
 - land-now unknown: 3 (firmware 2; protobufs 1)
-- fork PRs awaiting CI approval: 112 (firmware 66; python 12; protobufs 6; meshtastic 6; meshtastic-mcp 5; device-ui 4; home-assistant 4; web 3)
-- fork PRs with no CI at head: 33 (rfcs 7; Meshtasticator 5; framework-portduino 4; indicator_rp2040 3; esp32_https_server 2; network-management-client 2; GxEPD2 2; RAK13800-W5100S 1)
+- fork PRs awaiting CI approval: 113 (firmware 67; python 12; protobufs 6; meshtastic 6; meshtastic-mcp 5; device-ui 4; home-assistant 4; web 3)
+- fork PRs with no CI at head: 35 (rfcs 7; framework-portduino 5; Meshtasticator 5; indicator_rp2040 3; esp32_https_server 2; device-ui 2; network-management-client 2; GxEPD2 2)
 
 ## Health
 
-- open PRs from people that no person but the author has reviewed: 320 (0 more unknown)
+- open PRs from people that no person but the author has reviewed: 316 (0 more unknown)
 - PRs quiet for more than 30 days: 188, waiting on: author 90, reviewer 94, merger 3, maintainer 1
 - reports since each repo's last release that no maintainer has touched: 52 (0 more unknown)
 - first PRs to a repo that no maintainer has answered: 107 (6 PRs unknown)
 - open issues closed by a PR merged to the default branch: 0; by a PR merged to another branch: 1
-- workflow runs in the 12 busiest repos: queued 2, running 1; default branch failing in 4 repos (30 unknown): Meshtastic-Apple, esp32_https_server, firmware, python
+- workflow runs in the 12 busiest repos: queued 27, running 1; default branch failing in 3 repos (30 unknown): Meshtastic-Apple, esp32_https_server, python
 - Detail and trends: state/health.json, state/trends.json
 
 ## Repos
 
 repo: open PRs, open issues, outsider PRs open (median age in days), default-branch CI
 
-- firmware: 264, 197, 128 (36d), failure
+- firmware: 259, 197, 130 (36d), pending
 - python: 37, 123, 29 (74d), failure
 - device-ui: 39, 45, 20 (61d), none
-- protobufs: 47, 15, 32 (139d), success
+- protobufs: 45, 15, 32 (140d), pending
 - network-management-client: 5, 45, 4 (410d), none
 - web: 7, 41, 3 (21d), success
 - web-flasher: 7, 39, 0, success
-- Meshtastic-Android: 21, 24, 1 (42d), success
-- design: 4, 34, 1 (143d), none
+- design: 4, 34, 1 (144d), none
 - home-assistant: 8, 29, 7 (2d), success
 - meshtastic: 21, 15, 7 (19d), success
+- Meshtastic-Android: 11, 24, 1 (42d), pending
 - Meshtastic-Apple: 10, 18, 3 (47d), failure
 - Meshtastic-arduino: 6, 16, 3 (579d), success
 - framework-portduino: 5, 12, 2 (200d), none
@@ -92,9 +92,9 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - meshtastic-backend: 0, 3, 0, none
 - meshtastic-bot: 0, 3, 0, success
 - web-flasher-events: 3, 0, 0, none
-- Adafruit_nRF52_Arduino: 2, 0, 1 (61d), none
+- Adafruit_nRF52_Arduino: 2, 0, 1 (62d), none
 - GxEPD2: 2, 0, 2 (117d), none
-- enclosures: 2, 0, 2 (516d), none
+- enclosures: 2, 0, 2 (517d), none
 - esp32_https_server: 2, 0, 1 (576d), failure
 - firmware-ota: 0, 2, 0, success
 - gh-action-firmware: 1, 1, 0, success
@@ -121,6 +121,6 @@ repo: open PRs, open issues, outsider PRs open (median age in days), default-bra
 - st7789: 1, 0, 1 (63d), none
 - mqtt-converter: 0, 0, 0, none
 
-## Since generation 50477774733.1
+## Since generation 50505876069.1
 
-- open PRs: Meshtastic-Android -4, meshtastic-mcp +3
+- open PRs: Meshtastic-Android -10, firmware -5, protobufs -2
